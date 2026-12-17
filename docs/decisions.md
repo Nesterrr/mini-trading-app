@@ -143,9 +143,17 @@ Styling uses Tailwind, with light and dark themes.
 
 ### Tests
 
-Vitest for the simulator, the protocol and reconnection; Testing Library for key components; one or two Playwright scenarios. All run in GitHub Actions. The main end-to-end scenario: a price updates, the connection drops, then it recovers.
+Three seams, each as high as possible:
 
-**Why:** Most of the risk is in live data and recovery, so most of the tests go there.
+- **Server:** the whole app with test settings and a controlled clock, through real REST requests and a real socket.
+- **Web app:** the whole app rendered with Testing Library, with fake `fetch`, `WebSocket` and clock.
+- **Real system:** one or two Playwright scenarios. The main one: a price updates, the connection drops, then it recovers.
+
+The first two use Vitest. All run in GitHub Actions. The simulator and `PriceFeed` are tested through these seams, not separately.
+
+**Why:** Most of the risk is in live data and recovery, so most of the tests go there. Testing from the outside lets the internals change without breaking the tests.
+
+**Trade-off:** A failing test says less about where the fault is.
 
 ### AI setup committed with the project
 
