@@ -1,0 +1,38 @@
+# Mini Trading App
+
+A small trading app: live stock prices, historical charts and a watchlist. Prices are simulated.
+
+> **Status:** early development. The project scaffold is in place; the features are not built yet.
+
+## Run it
+
+You need [pnpm](https://pnpm.io/installation) 12. It downloads the right Node version into the project, so your own Node version does not change.
+
+```sh
+pnpm install
+pnpm dev
+```
+
+Open http://localhost:5173. The server runs on port 3001.
+
+## Commands
+
+| Command       | What it does                                |
+| ------------- | ------------------------------------------- |
+| `pnpm dev`    | Runs the web app and the server             |
+| `pnpm check`  | Runs lint, type checks, tests and the build |
+| `pnpm test`   | Runs the tests once                         |
+| `pnpm format` | Formats the code                            |
+
+## Structure
+
+| Folder               | Contents                                                  |
+| -------------------- | --------------------------------------------------------- |
+| `apps/web`           | React client                                              |
+| `apps/server`        | Fastify server                                            |
+| `packages/contracts` | Zod schemas and types shared by the client and the server |
+| `docs`               | Decisions, open questions and the plan                    |
+
+## Decisions
+
+[docs/decisions.md](docs/decisions.md) records each decision with its reasons and trade-offs.

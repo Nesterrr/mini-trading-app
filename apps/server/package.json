@@ -1,0 +1,14 @@
+{
+  "name": "@mini-trading/server",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node --watch src/main.ts",
+    "start": "node src/main.ts",
+    "typecheck": "tsc"
+  },
+  "dependencies": {
+    "@mini-trading/contracts": "workspace:*",
+    "fastify": "^5.12.10"
+  }
+}
