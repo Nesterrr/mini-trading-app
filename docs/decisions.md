@@ -225,6 +225,54 @@ It stops prices from changing on the screen. The connection keeps running, so cu
 
 **Why:** WCAG 2.2.2 asks for a way to pause content that updates by itself.
 
+### Build order: vertical slices
+
+The work is cut into slices of user-visible behaviour, each built through every layer it needs: schema, simulator and server, client. The order is in [plan.md](plan.md). Before this, the plan was cut by layer: contracts, then the server, then the client.
+
+**Why:** Most of the risk is where the layers meet: the Zod schema, the server, `PriceFeed`, the store and the UI. A slice tests those joins from the first feature, instead of at the end when mistakes cost more. Every slice ends with something that works and can be shown, so the project can stop after any of them with a smaller but finished app. It also matches the tests, which run through the whole app at each seam, and the tickets, which are cut as tracer bullets.
+
+**Alternatives:** Building layer by layer lets each layer be designed in one go, with fewer switches between packages. But nothing works until the last layer, and the schemas and endpoints risk holding things the client never needs.
+
+**Trade-off:** The first slices cost more, because they bring up each layer's skeleton. Shared parts such as the store and the socket protocol grow piece by piece and may need reworking as later slices arrive.
+
+### Quality checks: deterministic checks before every commit
+
+A Husky pre-commit hook runs lint-staged on the staged files (ESLint with `--max-warnings 0`, then Prettier), then `pnpm typecheck` and `pnpm test` on the whole project. Build and Playwright run only in CI.
+
+**Why:** Code is checked at the commit, not only after a push, and the hook lives in the repository, so it works for anyone who clones it, human or agent. It holds only deterministic checks: they are fast and give the same answer for the same code. Judgement, such as whether a slice matches the spec, belongs in review. ESLint runs without `--fix`, so a lint error stops the commit and gets fixed on purpose rather than silently. Types and tests run on the whole project, because a change in one file can break another.
+
+**Trade-off:** Each commit waits a few seconds. `git commit --no-verify` skips the hook, so CI stays the last line of defence.
+
+### Quality checks: `pnpm check` when Claude finishes a turn that changed code
+
+A Claude Code `Stop` hook in `.claude/settings.json` runs `.claude/hooks/check-on-stop.sh`. At the start of each turn the script records a fingerprint of the working tree. When Claude finishes, it runs `pnpm check` only if the tree changed during the turn and that exact tree has not been checked before. On failure it blocks once and gives Claude the end of the output. On the retry, or on a tree that already failed, it only warns the user.
+
+**Why:** `CLAUDE.md` asks Claude to run `pnpm check` before calling work done; the harness now makes sure it happens. Most turns are discussion, so checking only changed trees keeps them fast, and Claude is not sent to fix edits it did not make in that turn. Blocking once and never twice on the same tree means the hook cannot loop.
+
+**Alternatives:** Running the check on every stop, as in Anthropic's own example, is simpler but slows every turn. A marker set by a `PostToolUse` hook on file edits misses changes made through shell commands.
+
+**Trade-off:** A deliberately red test, as in the first step of a TDD cycle, costs one extra attempt before Claude may stop. A change made outside the session during a turn is checked as if Claude had made it.
+
+### Quality checks: architecture and test rules in ESLint
+
+`eslint.config.js` turns these decisions into lint errors:
+
+- `apps/web` and `apps/server` do not import each other; they share code through `contracts`.
+- `contracts` imports only `zod` and its own files.
+- Only `PriceChart` imports `lightweight-charts`.
+- In the web app, only `PriceFeed` uses `WebSocket`, and only the watchlist storage module uses `localStorage`. Tests may fake both.
+- In the server, only the entry point and the simulator itself import the simulator. Tests may use it.
+- `eslint-disable` comments have no effect and fail the lint (`noInlineConfig`).
+- Test files follow `@vitest/eslint-plugin`'s recommended rules: no `only`, no `skip`, no test without an assertion, no assertion inside a condition.
+
+Owning modules are listed in `owners` at the top of the config. Until a module exists, its dependency is banned everywhere; the slice that creates it adds its path.
+
+**Why:** Lint runs in the Stop hook, the pre-commit hook and CI, so a rule there is checked every time, while a rule that lives only in text depends on someone noticing. Without `noInlineConfig`, one comment would switch any rule off. Agents under pressure to reach green have been seen skipping or weakening tests, and the test rules catch the common forms.
+
+**Alternatives:** dependency-cruiser checks module boundaries in more depth, but these rules are about single libraries and browser APIs, which ESLint already covers.
+
+**Trade-off:** A genuine exception has to be written in `eslint.config.js`, not next to the code. The rules match import paths and names, not resolved files, so an unusual path could slip through. Changes to `eslint.config.js` itself are not blocked; review has to catch them.
+
 ## Pending
 
 - Hosted demo: decided at the end, once the local version works
