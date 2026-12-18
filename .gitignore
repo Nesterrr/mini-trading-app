@@ -10,3 +10,6 @@ coverage/
 .claude/settings.local.json
 test-results/
 playwright-report/
+
+# Personal notes, not part of the project
+.personal/
