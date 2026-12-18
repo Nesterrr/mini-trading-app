@@ -1,0 +1,4 @@
+# Deterministic checks only. Build and Playwright run in CI.
+pnpm exec lint-staged --concurrent false
+pnpm typecheck
+pnpm test
