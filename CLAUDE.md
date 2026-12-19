@@ -15,7 +15,7 @@ A small trading app: live stock list, stock detail with a chart, and a watchlist
 
 ### Issue tracker
 
-Issues and specs are Markdown files under `.scratch/<feature>/`. See `docs/agents/issue-tracker.md`.
+Issues and specs are GitHub issues, managed with the `gh` CLI. See `docs/agents/issue-tracker.md`.
 
 ### Triage labels
 

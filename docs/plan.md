@@ -1,6 +1,6 @@
 # Implementation plan
 
-The design is in [decisions.md](decisions.md), the full specification in [.scratch/mini-trading-app/spec.md](../.scratch/mini-trading-app/spec.md).
+The design is in [decisions.md](decisions.md), the full specification in issue [#1](https://github.com/Nesterrr/mini-trading-app/issues/1).
 
 The work is cut into vertical slices (see "Build order" in [decisions.md](decisions.md)). Each slice is one piece of user-visible behaviour, built through every layer it needs: the schema in `contracts`, the simulator and server, and the client. A slice is done when:
 
@@ -9,17 +9,17 @@ The work is cut into vertical slices (see "Build order" in [decisions.md](decisi
 - its own corner cases and accessibility basics (keyboard, focus, labels) are covered;
 - `pnpm check` passes.
 
-Shared parts (the store, the socket protocol, the layout) start in the first slice that needs them and grow with later ones. Numbers in brackets are user stories from the spec.
+Shared parts (the store, the socket protocol, the layout) start in the first slice that needs them and grow with later ones. Each slice has its own issue, a sub-issue of the spec, where its status is kept. Numbers in brackets are user stories from the spec.
 
-1. [x] **Scaffold:** git repository, pnpm monorepo, TypeScript, linting, formatting, Vitest, CI, the rest of `CLAUDE.md`, starter README. Commit `.scratch/`; do not add it to `.gitignore`.
-2. [x] **Stock list:** `Stock` schema, the simulator's stock set and its settings with validation, `GET /api/stocks`, the list with names and tickers, search with an empty state, loading placeholders and an error with Retry. [1, 7, 8, 44, 46, 62, 70]
-3. [ ] **Live prices in the list:** `Quote` schema and the price function, `WS /ws` with subscribe, snapshot and batches, `PriceFeed` and the Redux store, price and daily change in each row, sign, arrow and colour, the change highlight, skeleton then dash, the "Simulated data" label. Playwright is set up here with the first scenario: a price updates. [2–6, 10, 45, 63, 64, 68, 69]
-4. [ ] **Stock detail and chart:** the history endpoint, the detail panel, `PriceChart` with periods, the live last point, local time labels, the selected stock and period in the URL, the first-visit choice, an unknown symbol, fast switching, keeping the old chart when a refresh fails. [11–21, 30–33, 47]
-5. [ ] **Watchlist:** the star in the list and the detail, the watchlist panel with live prices, the favourites filter, `localStorage` with sync between tabs, the empty state, blocked, full or damaged storage. [9, 22–29]
-6. [ ] **Lost connection:** heartbeat, reconnect with random growing waits, stale prices dimmed with their time, "Retry now", offline, sleep and background tab, filling the chart gap after a reconnect, optional connection drops in the simulator. Playwright scenario: the connection drops, then recovers. [34–43, 65]
-7. [ ] **Market hours:** `schedule` mode, market status in the snapshot and on change, the "Market closed" badge with the next opening, the 1D chart on the latest session, charts that skip nights and weekends. [48–52, 65]
-8. [ ] **Phones and accessibility:** the one-column layout and tap-to-detail with return, the pause button, announcements of connection changes, a text summary of the chart, reduced motion, light and dark themes. [53–61]
-9. [ ] **Finish:** visual polish, README with decisions and known limits, `ai-workflow.md`, a decision on the hosted demo. [66, 67]
+1. **Scaffold:** git repository, pnpm monorepo, TypeScript, linting, formatting, Vitest, CI, the rest of `CLAUDE.md`, starter README.
+2. **Stock list** ([#2](https://github.com/Nesterrr/mini-trading-app/issues/2)): `Stock` schema, the simulator's stock set and its settings with validation, `GET /api/stocks`, the list with names and tickers, search with an empty state, loading placeholders and an error with Retry. [1, 7, 8, 44, 46, 62, 70]
+3. **Live prices in the list** ([#3](https://github.com/Nesterrr/mini-trading-app/issues/3)): `Quote` schema and the price function, `WS /ws` with subscribe, snapshot and batches, `PriceFeed` and the Redux store, price and daily change in each row, sign, arrow and colour, the change highlight, skeleton then dash, the "Simulated data" label. Playwright is set up here with the first scenario: a price updates. [2–6, 10, 45, 63, 64, 68, 69]
+4. **Stock detail and chart** ([#4](https://github.com/Nesterrr/mini-trading-app/issues/4)): the history endpoint, the detail panel, `PriceChart` with periods, the live last point, local time labels, the selected stock and period in the URL, the first-visit choice, an unknown symbol, fast switching, keeping the old chart when a refresh fails. [11–21, 30–33, 47]
+5. **Watchlist** ([#5](https://github.com/Nesterrr/mini-trading-app/issues/5)): the star in the list and the detail, the watchlist panel with live prices, the favourites filter, `localStorage` with sync between tabs, the empty state, blocked, full or damaged storage. [9, 22–29]
+6. **Lost connection** ([#6](https://github.com/Nesterrr/mini-trading-app/issues/6)): heartbeat, reconnect with random growing waits, stale prices dimmed with their time, "Retry now", offline, sleep and background tab, filling the chart gap after a reconnect, optional connection drops in the simulator. Playwright scenario: the connection drops, then recovers. [34–43, 65]
+7. **Market hours** ([#7](https://github.com/Nesterrr/mini-trading-app/issues/7)): `schedule` mode, market status in the snapshot and on change, the "Market closed" badge with the next opening, the 1D chart on the latest session, charts that skip nights and weekends. [48–52, 65]
+8. **Phones and accessibility** ([#8](https://github.com/Nesterrr/mini-trading-app/issues/8)): the one-column layout and tap-to-detail with return, the pause button, announcements of connection changes, a text summary of the chart, reduced motion, light and dark themes. [53–61]
+9. **Finish** ([#9](https://github.com/Nesterrr/mini-trading-app/issues/9)): visual polish, README with decisions and known limits, `ai-workflow.md`, a decision on the hosted demo. [66, 67]
 
 ## Tool versions
 

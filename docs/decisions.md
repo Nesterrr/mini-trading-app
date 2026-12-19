@@ -235,6 +235,14 @@ The work is cut into slices of user-visible behaviour, each built through every 
 
 **Trade-off:** The first slices cost more, because they bring up each layer's skeleton. Shared parts such as the store and the socket protocol grow piece by piece and may need reworking as later slices arrive.
 
+### Work tracking: GitHub Issues
+
+The spec is a parent issue, and each slice in [plan.md](plan.md) is a sub-issue with a `Blocked by` link to the slice before it. A slice issue starts short; its decisions and acceptance criteria are written in when the slice starts. Conventions: [agents/issue-tracker.md](agents/issue-tracker.md).
+
+**Why:** The project is meant to be handed to a team. Issues give assignees, links to pull requests, comments and a visible backlog in the same place as the code, and the agent skills work with them through `gh`. Before this, the spec and issues were Markdown files in `.scratch/`, which suited one person working with an agent but showed nobody who was doing what.
+
+**Trade-off:** The spec and tickets live outside the repository, so they need network access and are not versioned with the code.
+
 ### Quality checks: deterministic checks before every commit and push
 
 A Husky pre-commit hook runs lint-staged on the staged files (ESLint with `--max-warnings 0`, then Prettier). A pre-push hook runs `pnpm typecheck` and `pnpm test` on the whole project. Build and Playwright run only in CI.
