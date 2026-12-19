@@ -42,6 +42,100 @@ Environment variables, all optional. An invalid value stops the server with a me
 | `packages/contracts` | Zod schemas and types shared by the client and the server |
 | `docs`               | Decisions, open questions and the plan                    |
 
+## Architecture
+
+```text
+apps/web                                        apps/server
+React components                                Fastify app
+  ├── TanStack Query ──── REST /api/* ────────►   routes
+  └── Redux store ◄── PriceFeed ◄── WS /ws ───   subscriptions, batches, heartbeat
+                                                    │
+                                                    ▼
+                                                MarketDataProvider (interface)
+                                                    ▲
+                                                simulator (wired in by main.ts)
+
+packages/contracts: Zod schemas for everything that crosses the network
+```
+
+The diagram shows the target design. The socket, `PriceFeed` and the Redux store arrive with live prices in [#3](https://github.com/Nesterrr/mini-trading-app/issues/3), and `PriceChart` with the stock detail in [#4](https://github.com/Nesterrr/mini-trading-app/issues/4).
+
+| Module               | Where                             | Responsibility                                                                                                      |
+| -------------------- | --------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| Contracts            | `packages/contracts`              | Zod schemas and types for every REST response and socket message                                                    |
+| Server app           | `apps/server/src/app.ts`          | REST routes and the socket. Knows nothing about how prices are made                                                 |
+| Market data provider | `apps/server/src/market-data.ts`  | The interface for stocks, quotes and history. The simulator implements it; a real provider can replace it           |
+| Simulator            | `apps/server/src/simulator`       | Calculates every price from seed, symbol and time, so nothing is stored and a restart gives the same prices         |
+| REST queries         | `apps/web/src/api`, feature hooks | TanStack Query: the stock list and history                                                                          |
+| `PriceFeed`          | planned                           | A plain class that owns the client's socket, reconnection and subscriptions, and dispatches each batch to the store |
+| Client store         | planned                           | Redux: quotes, connection and market status, pause, watchlist                                                       |
+| `PriceChart`         | planned                           | The only component that knows about Lightweight Charts                                                              |
+
+### Rules
+
+**Each piece of data has one home.** Nothing is copied from one home to another; components read from both and combine them when they render.
+
+| Data                                                        | Home           |
+| ----------------------------------------------------------- | -------------- |
+| Stock list, chart history                                   | TanStack Query |
+| Live quotes, connection and market status, pause, watchlist | Redux          |
+| Selected stock and period                                   | The URL        |
+
+**The receiver parses what crosses the network.** Every REST response and socket message has a schema in `contracts`. The client parses responses with it, and the server parses incoming messages. Types alone are not trusted at runtime.
+
+**The server does not know where prices come from.** Routes talk to `MarketDataProvider`. Only `main.ts` creates the simulator and passes it in.
+
+**Everything is built from its dependencies.** `buildApp` on the server, and the store with `PriceFeed` on the client, take what they need as arguments. `main.ts` and `main.tsx` wire in the real ones; tests pass fakes and a controlled clock, so each test starts with a fresh app.
+
+**Some dependencies have a single owner.** Only `PriceChart` imports `lightweight-charts`, only `PriceFeed` uses `WebSocket`, and only the watchlist storage module uses `localStorage`. `apps/web` and `apps/server` never import each other.
+
+**The server and `contracts` run as TypeScript directly in Node,** with no build step. Relative imports use `.ts` extensions, and only erasable syntax is allowed: no enums or parameter properties.
+
+The import and ownership rules are lint errors, set in `eslint.config.js`. `eslint-disable` comments have no effect, so a real exception goes in that file, where review sees it.
+
+## Contributing
+
+### Picking up work
+
+Work is tracked in GitHub Issues. The spec for the whole app is [#1](https://github.com/Nesterrr/mini-trading-app/issues/1), and each slice of [docs/plan.md](docs/plan.md) is one of its sub-issues. The next slice is the open one with no open blockers.
+
+1. Assign the issue to yourself.
+2. A slice issue starts short. Before writing code, add the slice's decisions, acceptance criteria and tests to it, and change the label from `needs-triage` to `ready-for-human` or `ready-for-agent`. [#2](https://github.com/Nesterrr/mini-trading-app/issues/2) shows the expected level of detail.
+3. Work on a branch from `main` and open a pull request with `Closes #<n>`.
+4. Notes found during the work go in comments on the issue.
+
+A slice is done when it meets the "done" list in [docs/plan.md](docs/plan.md).
+
+### Tests
+
+Tests use the app the way its user does and check what that user can see. They do not inspect the store, call internal functions or count renders, so the inside can change without breaking them.
+
+- **Server:** build the app with `buildApp` and test settings, then send real requests (`app.inject`) and, from #3, real socket messages. Example: `apps/server/src/stocks.test.ts`.
+- **Web app:** render `<App />` with fake `fetch`, `WebSocket` and timers, then act and check through the page with Testing Library. Example: `apps/web/src/stock-list.test.tsx`.
+- **Browser:** one or two Playwright scenarios against the real system, from #3.
+
+Fake data is typed with the contracts, so it cannot drift from the real messages. Tests control time; they never sleep.
+
+### Checks
+
+| When                         | What runs                                  |
+| ---------------------------- | ------------------------------------------ |
+| `git commit`                 | ESLint and Prettier on the staged files    |
+| `git push`                   | Type checks and all tests                  |
+| Pull request, push to `main` | CI: lint, type checks, tests and the build |
+
+Run `pnpm check` to run the CI checks locally. Focused, skipped and assertion-free tests fail the lint.
+
+### Decisions and questions
+
+- If a change goes against [docs/decisions.md](docs/decisions.md), update the decision in the same pull request and say why it changed.
+- Questions for the author of the brief go in [docs/open-questions.md](docs/open-questions.md), each with a working assumption so that nothing blocks.
+- Everything in the repository is written in English.
+
+### Working with an AI agent
+
+Optional. [CLAUDE.md](CLAUDE.md) holds the instructions for Claude Code, and `docs/agents/` tells its skills how this repo tracks issues and documents the domain. A Claude Code hook runs `pnpm check` at the end of every turn that changed code. None of this is needed to work on the project without an agent.
+
 ## Decisions
 
 [docs/decisions.md](docs/decisions.md) records each decision with its reasons and trade-offs.
