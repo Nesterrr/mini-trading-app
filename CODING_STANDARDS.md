@@ -10,6 +10,6 @@ Read during review. Rules that a tool can check are already lint, type or test e
 - `docs/decisions.md`: design decisions. Code that goes against one changes that entry in the same pull request.
 - `GLOSSARY.md`: domain terms. Code, tests and the UI use them, not the synonyms under _Avoid_.
 
-## Scope
+## Tests through a stand-in
 
-A slice builds what its issue asks for. Behaviour that `docs/plan.md` gives to a later slice waits for that slice, even when it is small: in #3 the review removed a reconnect that belongs to #6. A pull request that needs part of a later slice says so in its summary.
+A test that reads a stand-in for a visual effect, such as a `data-` attribute because jsdom runs no CSS, is only as true as the styles behind it. Check that the styles do what the test asserts, timing included: in #10 the attribute lasted 600 ms while the highlight it switched on stayed visible for about 1.2 s.
