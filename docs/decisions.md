@@ -235,13 +235,15 @@ The work is cut into slices of user-visible behaviour, each built through every 
 
 **Trade-off:** The first slices cost more, because they bring up each layer's skeleton. Shared parts such as the store and the socket protocol grow piece by piece and may need reworking as later slices arrive.
 
-### Quality checks: deterministic checks before every commit
+### Quality checks: deterministic checks before every commit and push
 
-A Husky pre-commit hook runs lint-staged on the staged files (ESLint with `--max-warnings 0`, then Prettier), then `pnpm typecheck` and `pnpm test` on the whole project. Build and Playwright run only in CI.
+A Husky pre-commit hook runs lint-staged on the staged files (ESLint with `--max-warnings 0`, then Prettier). A pre-push hook runs `pnpm typecheck` and `pnpm test` on the whole project. Build and Playwright run only in CI.
 
-**Why:** Code is checked at the commit, not only after a push, and the hook lives in the repository, so it works for anyone who clones it, human or agent. It holds only deterministic checks: they are fast and give the same answer for the same code. Judgement, such as whether a slice matches the spec, belongs in review. ESLint runs without `--fix`, so a lint error stops the commit and gets fixed on purpose rather than silently. Types and tests run on the whole project, because a change in one file can break another.
+**Why:** Code is checked on the developer's machine, not only after a push, and the hooks live in the repository, so they work for anyone who clones it, human or agent. They hold only deterministic checks: they give the same answer for the same code. Judgement, such as whether a slice matches the spec, belongs in review. ESLint runs without `--fix`, so a lint error stops the commit and gets fixed on purpose rather than silently. Types and tests run on the whole project, because a change in one file can break another.
 
-**Trade-off:** Each commit waits a few seconds. `git commit --no-verify` skips the hook, so CI stays the last line of defence.
+**Why types and tests run at push, not at commit:** The commit hook has to stay fast as the test suite and the team grow, or people start skipping it with `--no-verify`, and then lint goes too. Lint on staged files stays fast at any size. A push is where a change leaves the machine, so that is where the whole project has to be green. It also allows a commit with a failing test, such as the red step of a TDD cycle. Before this, types and tests ran at every commit.
+
+**Trade-off:** A commit can hold code that does not type-check or pass the tests, so a single commit in the history is not guaranteed green; a pushed branch is. `--no-verify` skips both hooks, so CI stays the last line of defence. In a Claude session, the `Stop` hook still runs `pnpm check` on every turn that changed code.
 
 ### Quality checks: `pnpm check` when Claude finishes a turn that changed code
 

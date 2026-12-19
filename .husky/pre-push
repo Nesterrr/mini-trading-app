@@ -1,0 +1,3 @@
+# Deterministic checks on the whole project. Build and Playwright run in CI.
+pnpm typecheck
+pnpm test

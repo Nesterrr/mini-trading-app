@@ -1,4 +1,2 @@
-# Deterministic checks only. Build and Playwright run in CI.
+# Fast checks on staged files only. Types and tests run in pre-push, everything in CI.
 pnpm exec lint-staged --concurrent false
-pnpm typecheck
-pnpm test
