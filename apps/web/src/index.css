@@ -1,1 +1,12 @@
 @import 'tailwindcss';
+
+@theme {
+  /* The price highlight: it starts at full strength and fades out at once, 600 ms in all. */
+  --animate-price-highlight: price-highlight 600ms ease-out;
+
+  @keyframes price-highlight {
+    from {
+      background-color: var(--price-highlight);
+    }
+  }
+}

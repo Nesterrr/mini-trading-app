@@ -1,6 +1,6 @@
 import type { Quote } from '@mini-trading/contracts';
 
-export type Direction = 'up' | 'down' | 'flat';
+export type Direction = 'rising' | 'falling' | 'flat';
 
 export type DailyChange = {
   /** In the stock's currency, rounded to cents. */
@@ -22,7 +22,7 @@ function roundToHundredths(value: number): number {
  */
 export function dailyChange({ price, referencePrice }: Quote): DailyChange {
   const percent = roundToHundredths(((price - referencePrice) / referencePrice) * 100);
-  const direction: Direction = percent > 0 ? 'up' : percent < 0 ? 'down' : 'flat';
+  const direction: Direction = percent > 0 ? 'rising' : percent < 0 ? 'falling' : 'flat';
   return {
     amount: direction === 'flat' ? 0 : roundToHundredths(price - referencePrice),
     percent,
@@ -37,6 +37,6 @@ const percentFormat = new Intl.NumberFormat('en-US', {
 
 /** "+1.23%", "−1.23%" with a true minus sign, or "0.00%". */
 export function formatPercentChange({ percent, direction }: DailyChange): string {
-  const sign = direction === 'up' ? '+' : direction === 'down' ? '−' : '';
+  const sign = direction === 'rising' ? '+' : direction === 'falling' ? '−' : '';
   return `${sign}${percentFormat.format(Math.abs(percent))}%`;
 }

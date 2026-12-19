@@ -1,12 +1,14 @@
 import { dailyChange, formatPercentChange, type Direction } from '../prices/daily-change.ts';
 import { useAppSelector } from '../store.ts';
 
-const arrows: Record<Direction, string> = { up: '▲', down: '▼', flat: '' };
+const arrows: Record<Direction, string> = { rising: '▲', falling: '▼', flat: '' };
 
-// Colour only repeats what the sign and arrow say (story 5). Both pairs meet WCAG AA.
+// Colour only repeats what the sign and arrow say (story 5). Contrast on the plain row and
+// on the price highlight (WCAG AA needs 4.5:1): light emerald-700 5.4 / 4.8, red-700
+// 6.4 / 5.8; dark emerald-400 10.4 / 8.5, red-400 7.0 / 5.7.
 const colours: Record<Direction, string> = {
-  up: 'text-emerald-700 dark:text-emerald-400',
-  down: 'text-red-700 dark:text-red-400',
+  rising: 'text-emerald-700 dark:text-emerald-400',
+  falling: 'text-red-700 dark:text-red-400',
   flat: '',
 };
 

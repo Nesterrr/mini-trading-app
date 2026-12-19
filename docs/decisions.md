@@ -217,11 +217,11 @@ The first load shows a skeleton. If there is still no price after 5 s, the app s
 
 **Why:** A zero or an empty cell could be read as a real value.
 
-### Daily change and price highlight
+### Display: the daily change and a neutral price highlight
 
-One client function calculates the daily change. Its direction, rising, falling or flat, comes from the percentage after rounding to two decimals, and the amount follows it: whatever shows "0.00%" is flat, with no sign, arrow or colour, in the list and the detail alike.
+One client function calculates the daily change. Its direction, rising, falling or flat, comes from the percentage after rounding to two decimals, and the amount follows it: whatever shows "0.00%" is flat, with no sign, arrow or colour, in the list and the detail alike. Rising is `emerald-700` in light and `emerald-400` in dark, falling `red-700` and `red-400`; every pair meets WCAG AA on the plain row and on the highlight, the lowest being 4.8:1.
 
-A price that an update changes gets a price highlight: the same neutral background whichever way the price moved, fading in about 600 ms, at most once a second per row. A change within that second updates the price without one, and none is added when the second ends. A first price, a snapshot or a row that reappears after a search does not highlight.
+A price that an update changes gets a price highlight: the same neutral background whichever way the price moved, fading in about 600 ms, at most once a second per row. A change within that second updates the price without one, and none is added when the second ends. Only a change the user could have seen happen highlights: a first price and a snapshot do not, and neither do moves made while a row was hidden, such as by a search.
 
 **Why:** Taking the direction after rounding means a zero never shows red or with a minus, and the list and the detail cannot disagree. The highlight says only that the price moved: a falling stock can tick up, and a green or red highlight next to a red daily change would give colour two meanings in one row. A highlight at the start of the second, not the end, shows the change the user is looking at.
 
