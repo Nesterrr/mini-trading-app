@@ -1,6 +1,8 @@
 # Mini Trading App
 
-A small trading app: live stock list, stock detail with a chart, and a watchlist. Read `docs/decisions.md` before designing anything, and `docs/plan.md` for the current step.
+A small trading app: live stock list, stock detail with a chart, and a watchlist. Read `docs/decisions.md` before designing anything, and `docs/plan.md` for the current step. To take a slice, follow "Picking up work" in `README.md`.
+
+If `pnpm dev` is already running, its output is in `dev.log`.
 
 ## Rules
 
