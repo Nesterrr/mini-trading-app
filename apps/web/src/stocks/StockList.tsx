@@ -2,9 +2,10 @@ import { useId, useMemo, useRef, useState } from 'react';
 import { usePriceSubscription } from '../prices/price-feed-context.ts';
 import { filterStocks, normaliseSearch, resultsMessage } from './search.ts';
 import { PriceCell } from './PriceCell.tsx';
+import { skeletonClass } from './skeleton.ts';
 import { useStocks } from './use-stocks.ts';
 
-const placeholderRows = 8;
+const skeletonRows = 8;
 
 const buttonClass =
   'rounded-md border border-slate-300 px-3 py-1.5 text-sm font-medium hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 dark:border-slate-700 dark:hover:bg-slate-800';
@@ -59,11 +60,8 @@ export function StockList() {
         <>
           <p className="sr-only">Loading stocks…</p>
           <ul aria-hidden="true" className="flex flex-col gap-2">
-            {Array.from({ length: placeholderRows }, (_, index) => (
-              <li
-                key={index}
-                className="h-12 animate-pulse rounded-md bg-slate-200 dark:bg-slate-800"
-              />
+            {Array.from({ length: skeletonRows }, (_, index) => (
+              <li key={index} className={`${skeletonClass} h-12 rounded-md`} />
             ))}
           </ul>
         </>

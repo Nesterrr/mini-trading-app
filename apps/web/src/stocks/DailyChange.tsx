@@ -1,5 +1,6 @@
 import { dailyChange, formatPercentChange, type Direction } from '../prices/daily-change.ts';
 import { useAppSelector } from '../store.ts';
+import { skeletonClass } from './skeleton.ts';
 
 const arrows: Record<Direction, string> = { rising: '▲', falling: '▼', flat: '' };
 
@@ -13,7 +14,11 @@ const colours: Record<Direction, string> = {
 /** A stock's daily change in percent. Not a live region, like the price. */
 export function DailyChange({ symbol }: { symbol: string }) {
   const quote = useAppSelector((state) => state.quotes.bySymbol[symbol]);
-  if (!quote) return null;
+  // An unavailable price shows one dash, under the price's own label; a second would be noise.
+  const unavailable = useAppSelector((state) => state.quotes.unavailable[symbol] === true);
+  if (!quote && unavailable) return null;
+  if (!quote)
+    return <span aria-hidden="true" className={`${skeletonClass} mt-1 h-4 w-14 rounded`} />;
 
   const change = dailyChange(quote);
   const arrow = arrows[change.direction];

@@ -30,8 +30,13 @@ export function update(...quotes: Quote[]): ServerMessage {
   return { type: 'update', quotes };
 }
 
-/** Renders the app with the stock list loaded and the socket open. */
-export async function renderLive() {
+/**
+ * Renders the app with the stock list loaded and the socket open. With `fakeTimers`, the
+ * clock is faked before the app starts, so waits that begin on start can be advanced.
+ */
+export async function renderLive({ fakeTimers = false } = {}) {
+  // `shouldAdvanceTime` keeps Testing Library's own waits working on the fake clock.
+  if (fakeTimers) vi.useFakeTimers({ shouldAdvanceTime: true });
   const body: StocksResponse = { stocks };
   vi.stubGlobal(
     'fetch',
