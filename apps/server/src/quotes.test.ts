@@ -179,6 +179,8 @@ describe('updates', () => {
     expect(await client.drain()).toEqual([]);
   });
 
+  // A client that is gone cannot see whether batches still run, so these tests look at
+  // the clock the server was given: like a fake fetch, it is the boundary, not the inside.
   it('stops the batch timer when the client disconnects', async () => {
     const clock = new TestClock();
     await using app = testApp(clock);
@@ -188,6 +190,24 @@ describe('updates', () => {
     const closed = new Promise((resolve) => client.socket.once('close', resolve));
     client.socket.terminate();
     await closed;
+    await expect.poll(() => clock.timerCount).toBe(0);
+  });
+
+  // Through a real port: the plugin closes the sockets it tracks when the app closes,
+  // and `injectWS` connections are not among them.
+  it('stops the batch timers when the app closes', async () => {
+    const clock = new TestClock();
+    const app = testApp(clock);
+    await app.listen({ host: '127.0.0.1', port: 0 });
+    const { port } = app.server.address() as { port: number };
+    for (let index = 0; index < 2; index++) {
+      const socket = new WebSocket(`ws://127.0.0.1:${port}/ws`);
+      await new Promise((resolve) => socket.addEventListener('open', resolve));
+    }
+    await expect.poll(() => clock.timerCount).toBe(2);
+
+    await app.close();
+
     await expect.poll(() => clock.timerCount).toBe(0);
   });
 });
