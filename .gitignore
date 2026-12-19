@@ -13,3 +13,6 @@ playwright-report/
 
 # Personal notes, not part of the project
 .personal/
+
+# Research notes, kept locally and not part of the project
+docs/research/
