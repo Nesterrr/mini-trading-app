@@ -102,7 +102,7 @@ Work is tracked in GitHub Issues. The spec for the whole app is [#1](https://git
 
 1. Assign the issue to yourself.
 2. A slice issue starts short. Before writing code, add the slice's decisions, acceptance criteria and tests to it, and change the label from `needs-triage` to `ready-for-human` or `ready-for-agent`. [#2](https://github.com/Nesterrr/mini-trading-app/issues/2) shows the expected level of detail.
-3. Work on a branch from `main` and open a pull request with `Closes #<n>`.
+3. Work on a branch from `main` and open a pull request with `Closes #<n>`; the template asks for a summary, evidence and the merge danger. `main` is protected: changes reach it only through a pull request with green CI, and force pushes are blocked.
 4. Notes found during the work go in comments on the issue.
 
 A slice is done when it meets the "done" list in [docs/plan.md](docs/plan.md).
