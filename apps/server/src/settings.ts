@@ -1,6 +1,11 @@
 export interface Settings {
   port: number;
-  /** How many stocks the simulator lists. The catalogue holds 100. */
+  /**
+   * How many stocks the simulator lists. The maximum, 100, is the size of the
+   * simulator's catalogue. It is written here rather than imported, because
+   * server modules may not import the simulator (see eslint.config.js).
+   * The test "lists up to 100 stocks" fails if the catalogue gets smaller.
+   */
   stockCount: number;
 }
 

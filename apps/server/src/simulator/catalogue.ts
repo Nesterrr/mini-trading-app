@@ -110,5 +110,3 @@ export const catalogue: readonly Stock[] = entries.map(([symbol, name]) => ({
   name,
   currency: 'USD',
 }));
-
-export const maxStockCount = catalogue.length;
