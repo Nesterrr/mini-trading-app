@@ -35,7 +35,7 @@ export function PriceCell({ symbol, currency }: { symbol: string; currency: stri
   return (
     <span
       data-highlighted={highlighted || undefined}
-      className="flex flex-col items-end rounded px-1 transition-colors duration-[600ms] data-highlighted:bg-amber-100 data-highlighted:duration-0 dark:data-highlighted:bg-amber-900/40"
+      className="flex flex-col items-end rounded px-1 [--price-highlight:var(--color-amber-100)] data-highlighted:animate-price-highlight dark:[--price-highlight:color-mix(in_oklab,var(--color-amber-900)_40%,transparent)]"
     >
       <StockPrice symbol={symbol} currency={currency} />
       <DailyChange symbol={symbol} />
