@@ -13,7 +13,7 @@ pnpm install
 pnpm dev
 ```
 
-Open http://localhost:5173. The server runs on port 3001.
+Open http://localhost:5173 (use `localhost`, not `127.0.0.1`: Vite may listen only on the IPv6 address). The server runs on port 3001. The output of both is also written to `dev.log`, which git ignores.
 
 ## Server settings
 
@@ -32,22 +32,23 @@ Prices come from a simulator: a sum of sine waves with a little noise per tick, 
 
 ## Commands
 
-| Command       | What it does                                |
-| ------------- | ------------------------------------------- |
-| `pnpm dev`    | Runs the web app and the server             |
-| `pnpm check`  | Runs lint, type checks, tests and the build |
-| `pnpm test`   | Runs the tests once                         |
-| `pnpm format` | Formats the code                            |
+| Command       | What it does                                          |
+| ------------- | ----------------------------------------------------- |
+| `pnpm dev`    | Runs the web app and the server, logging to `dev.log` |
+| `pnpm check`  | Runs lint, type checks, tests and the build           |
+| `pnpm test`   | Runs the tests once                                   |
+| `pnpm format` | Formats the code                                      |
 
 ## Structure
 
-| Folder               | Contents                                                  |
-| -------------------- | --------------------------------------------------------- |
-| `apps/web`           | React client                                              |
-| `apps/server`        | Fastify server                                            |
-| `packages/contracts` | Zod schemas and types shared by the client and the server |
-| `docs`               | Decisions, open questions and the plan                    |
-| `GLOSSARY.md`        | The domain terms and the words to avoid                   |
+| Folder                | Contents                                                  |
+| --------------------- | --------------------------------------------------------- |
+| `apps/web`            | React client                                              |
+| `apps/server`         | Fastify server                                            |
+| `packages/contracts`  | Zod schemas and types shared by the client and the server |
+| `docs`                | Decisions, open questions and the plan                    |
+| `GLOSSARY.md`         | The domain terms and the words to avoid                   |
+| `CODING_STANDARDS.md` | The rules a review checks, and where each is written      |
 
 ## Architecture
 
@@ -109,9 +110,10 @@ Work is tracked in GitHub Issues. The spec for the whole app is [#1](https://git
 1. Assign the issue to yourself.
 2. Estimate the slice's size before planning it. If it is much bigger than [#2](https://github.com/Nesterrr/mini-trading-app/issues/2) (about 900 lines), or brings up several new layers at once, split it first: new sub-issues of the spec, each blocked by the one before, and the split in [docs/plan.md](docs/plan.md). Slice 3 was split this way into #3, #10 and #11.
 3. A slice issue starts short. Before writing code, add the slice's decisions, acceptance criteria and tests to it, and change the label from `needs-triage` to `ready-for-human` or `ready-for-agent`. [#2](https://github.com/Nesterrr/mini-trading-app/issues/2) shows the expected level of detail. Check each decision against the ADR rule in [docs/agents/domain.md](docs/agents/domain.md): one that is hard to reverse, surprising without context and the result of a real trade-off gets an ADR in the same pull request.
-4. Work on a branch from `main` and open a pull request with `Closes #<n>`; the template asks for a summary, evidence and the merge danger. `main` is protected: changes reach it only through a pull request with green CI, and force pushes are blocked.
-5. Before merging, review the branch against `main` on two separate axes: **Standards**, whether the code follows this repository's documented rules, and **Spec**, whether it does what the issue asks, no more and no less. Fix the Spec findings in the same pull request. With Claude Code, `/mattpocock-skills:code-review` runs both axes in separate agents; type the full name, because Claude Code has a built-in `/code-review` that only looks for bugs.
-6. Notes found during the work go in comments on the issue.
+4. Work on a branch from `main`, test-first: one failing test at a seam (see "Tests" below), then the code that makes it pass, one behaviour at a time. With Claude Code, `/mattpocock-skills:tdd` runs this loop.
+5. Open a pull request with `Closes #<n>`; the template asks for a summary, evidence and the merge danger. `main` is protected: changes reach it only through a pull request with green CI, and force pushes are blocked. The branch must also be up to date with `main`, so after another pull request lands, run `gh pr update-branch <n> --rebase` and wait for CI again. Pull requests are merged with rebase.
+6. Before merging, review the branch against `main` on two separate axes: **Standards**, whether the code follows the rules listed in [CODING_STANDARDS.md](CODING_STANDARDS.md), and **Spec**, whether it does what the issue asks, no more and no less. Fix the Spec findings in the same pull request. With Claude Code, `/mattpocock-skills:code-review` runs both axes in separate agents; type the full name, because Claude Code has a built-in `/code-review` that only looks for bugs.
+7. Notes found during the work go in comments on the issue.
 
 A slice is done when it meets the "done" list in [docs/plan.md](docs/plan.md).
 
