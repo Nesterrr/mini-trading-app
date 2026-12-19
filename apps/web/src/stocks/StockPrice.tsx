@@ -6,7 +6,7 @@ import { useAppSelector } from '../store.ts';
  * that changed. It is not a live region: reading every change aloud would be noise.
  */
 export function StockPrice({ symbol, currency }: { symbol: string; currency: string }) {
-  const quote = useAppSelector((state) => state.quotes[symbol]);
+  const quote = useAppSelector((state) => state.quotes.bySymbol[symbol]);
 
   return (
     <span className="tabular-nums">

@@ -24,6 +24,10 @@ _Avoid_: previous close, open price
 The difference between a stock's price and its reference price, as an amount and a percentage.
 _Avoid_: delta, gain, performance
 
+**Rising**, **Falling**:
+Said of a stock whose daily change, as shown, is above or below zero. A stock whose price has just moved up can still be falling.
+_Avoid_: up, down, green, red
+
 ## History
 
 **History**:
@@ -113,3 +117,7 @@ _Avoid_: favourites, portfolio
 **Favourites filter**:
 The switch that narrows the list of all stocks to those in the watchlist.
 _Avoid_: watchlist filter
+
+**Price highlight**:
+A brief background on a stock's price that fades soon after the price changes. It looks the same whichever way the price moved.
+_Avoid_: flash, tint, blink

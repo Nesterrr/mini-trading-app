@@ -217,6 +217,16 @@ The first load shows a skeleton. If there is still no price after 5 s, the app s
 
 **Why:** A zero or an empty cell could be read as a real value.
 
+### Daily change and price highlight
+
+One client function calculates the daily change. Its direction, rising, falling or flat, comes from the percentage after rounding to two decimals, and the amount follows it: whatever shows "0.00%" is flat, with no sign, arrow or colour, in the list and the detail alike.
+
+A price that an update changes gets a price highlight: the same neutral background whichever way the price moved, fading in about 600 ms, at most once a second per row. A change within that second updates the price without one, and none is added when the second ends. A first price, a snapshot or a row that reappears after a search does not highlight.
+
+**Why:** Taking the direction after rounding means a zero never shows red or with a minus, and the list and the detail cannot disagree. The highlight says only that the price moved: a falling stock can tick up, and a green or red highlight next to a red daily change would give colour two meanings in one row. A highlight at the start of the second, not the end, shows the change the user is looking at.
+
+**Trade-off:** The highlight does not tell which way the price went, and moves inside the second go unmarked. A tiny change on an expensive stock, such as a cent on $5,000, shows as flat even though the price moved.
+
 ### Default volatility: higher than in real markets
 
 **Why:** With realistic volatility, a $100 stock changes its displayed price in only about 9% of batches, so the app would look frozen. The README says this, and the setting can be changed.

@@ -1,7 +1,7 @@
 import { useId, useMemo, useRef, useState } from 'react';
 import { usePriceSubscription } from '../prices/price-feed-context.ts';
 import { filterStocks, normaliseSearch, resultsMessage } from './search.ts';
-import { StockPrice } from './StockPrice.tsx';
+import { PriceCell } from './PriceCell.tsx';
 import { useStocks } from './use-stocks.ts';
 
 const placeholderRows = 8;
@@ -99,7 +99,7 @@ export function StockList() {
                   {stock.symbol}
                 </span>
               </span>
-              <StockPrice symbol={stock.symbol} currency={stock.currency} />
+              <PriceCell symbol={stock.symbol} currency={stock.currency} />
             </li>
           ))}
         </ul>
