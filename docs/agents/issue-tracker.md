@@ -6,7 +6,7 @@ Issues and specs for this repo live as GitHub issues. Use the `gh` CLI for all o
 
 - **Spec:** one parent issue per feature, labelled `ready-for-agent` once it is complete. The whole app's spec is [#1](https://github.com/Nesterrr/mini-trading-app/issues/1).
 - **Slices:** each slice in `docs/plan.md` is a sub-issue of the spec, with a `Blocked by` dependency on the slice before it. A slice issue starts short, with `needs-triage`. Its decisions, acceptance criteria and tests are written into the issue when the slice starts, and the label becomes `ready-for-agent` or `ready-for-human`.
-- **Done:** a pull request that finishes a slice says `Closes #<n>`. Notes found during the work go in comments on the issue.
+- **Done:** a pull request that finishes a slice says `Closes #<n>`. Notes found during the work go in comments on the issue. Before the issue is closed, whatever the next person needs from it is moved into the repository: see the "done" list in `docs/plan.md`.
 - **Status** is the issue's state and labels. `docs/plan.md` keeps only the order and the "done" list.
 
 ## Conventions
