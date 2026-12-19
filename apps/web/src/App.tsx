@@ -1,33 +1,22 @@
-import { HealthSchema } from '@mini-trading/contracts';
-import { useEffect, useState } from 'react';
+import { QueryClientProvider } from '@tanstack/react-query';
+import { useState } from 'react';
+import { createQueryClient } from './api/query-client.ts';
+import { StockList } from './stocks/StockList.tsx';
 
-type ServerStatus = 'checking' | 'online' | 'unavailable';
-
-// Placeholder page: proves that the web app, the server and the contracts work together.
 export function App() {
-  const [status, setStatus] = useState<ServerStatus>('checking');
-
-  useEffect(() => {
-    const controller = new AbortController();
-
-    async function checkServer() {
-      try {
-        const response = await fetch('/api/health', { signal: controller.signal });
-        HealthSchema.parse(await response.json());
-        setStatus('online');
-      } catch {
-        if (!controller.signal.aborted) setStatus('unavailable');
-      }
-    }
-
-    void checkServer();
-    return () => controller.abort();
-  }, []);
+  // One client per app, so each test starts with an empty cache.
+  const [queryClient] = useState(createQueryClient);
 
   return (
-    <main className="min-h-dvh bg-white p-8 text-slate-900 dark:bg-slate-950 dark:text-slate-100">
-      <h1 className="text-2xl font-semibold">Mini Trading App</h1>
-      <p className="mt-2">Server: {status}</p>
-    </main>
+    <QueryClientProvider client={queryClient}>
+      <div className="min-h-dvh bg-white text-slate-900 dark:bg-slate-950 dark:text-slate-100">
+        <header className="border-b border-slate-200 px-4 py-3 dark:border-slate-800">
+          <h1 className="text-xl font-semibold">Mini Trading App</h1>
+        </header>
+        <main className="mx-auto max-w-md p-4">
+          <StockList />
+        </main>
+      </div>
+    </QueryClientProvider>
   );
 }

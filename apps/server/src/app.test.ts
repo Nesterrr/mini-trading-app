@@ -1,9 +1,10 @@
 import { HealthSchema } from '@mini-trading/contracts';
 import { expect, it } from 'vitest';
 import { buildApp } from './app.ts';
+import { createSimulator } from './simulator/simulator.ts';
 
 it('reports its health', async () => {
-  await using app = buildApp();
+  await using app = buildApp({ provider: createSimulator({ stockCount: 50 }) });
 
   const response = await app.inject('/api/health');
 

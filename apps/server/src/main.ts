@@ -1,9 +1,22 @@
 import { buildApp } from './app.ts';
+import { readSettings, type Settings } from './settings.ts';
+import { createSimulator } from './simulator/simulator.ts';
 
-const app = buildApp({ logger: true });
+let settings: Settings;
+try {
+  settings = readSettings(process.env);
+} catch (error) {
+  console.error(error instanceof Error ? error.message : error);
+  process.exit(1);
+}
+
+const app = buildApp({
+  provider: createSimulator({ stockCount: settings.stockCount }),
+  logger: true,
+});
 
 for (const signal of ['SIGINT', 'SIGTERM'] as const) {
   process.once(signal, () => void app.close());
 }
 
-await app.listen({ host: '127.0.0.1', port: Number(process.env.PORT ?? 3001) });
+await app.listen({ host: '127.0.0.1', port: settings.port });

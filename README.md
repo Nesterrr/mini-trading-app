@@ -2,7 +2,7 @@
 
 A small trading app: live stock prices, historical charts and a watchlist. Prices are simulated.
 
-> **Status:** early development. The project scaffold is in place; the features are not built yet.
+> **Status:** early development. The stock list with search works; prices, the detail and the watchlist are not built yet.
 
 ## Run it
 
@@ -14,6 +14,15 @@ pnpm dev
 ```
 
 Open http://localhost:5173. The server runs on port 3001.
+
+## Server settings
+
+Environment variables, all optional. An invalid value stops the server with a message that names it.
+
+| Variable      | Default | Allowed                                    |
+| ------------- | ------- | ------------------------------------------ |
+| `PORT`        | `3001`  | 1–65535                                    |
+| `STOCK_COUNT` | `50`    | 1–100: how many stocks the simulator lists |
 
 ## Commands
 
