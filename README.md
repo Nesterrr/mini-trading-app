@@ -19,10 +19,16 @@ Open http://localhost:5173. The server runs on port 3001.
 
 Environment variables, all optional. An invalid value stops the server with a message that names it.
 
-| Variable      | Default | Allowed                                    |
-| ------------- | ------- | ------------------------------------------ |
-| `PORT`        | `3001`  | 1–65535                                    |
-| `STOCK_COUNT` | `50`    | 1–100: how many stocks the simulator lists |
+| Variable            | Default | Allowed                                                               |
+| ------------------- | ------- | --------------------------------------------------------------------- |
+| `PORT`              | `3001`  | 1–65535                                                               |
+| `STOCK_COUNT`       | `50`    | 1–100: how many stocks the simulator lists                            |
+| `SEED`              | `1`     | 0–4294967295: the same seed gives the same prices at the same time    |
+| `TICK_RATE`         | `2`     | 1–5: quotes a second per stock                                        |
+| `VOLATILITY`        | `1`     | 0.1–10, decimals allowed: multiplies the size of every price movement |
+| `BATCH_INTERVAL_MS` | `250`   | 50–5000: how often the socket sends changed prices                    |
+
+Prices come from a simulator: a sum of sine waves with a little noise per tick, calculated from the seed, the symbol and the time, so nothing is stored and a restart gives the same prices. The movement is periodic and does not look like a real market.
 
 ## Commands
 

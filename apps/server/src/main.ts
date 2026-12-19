@@ -10,8 +10,10 @@ try {
   process.exit(1);
 }
 
+const { port, batchIntervalMs, ...simulatorSettings } = settings;
 const app = buildApp({
-  provider: createSimulator({ stockCount: settings.stockCount }),
+  provider: createSimulator(simulatorSettings),
+  batchIntervalMs,
   logger: true,
 });
 
@@ -19,4 +21,4 @@ for (const signal of ['SIGINT', 'SIGTERM'] as const) {
   process.once(signal, () => void app.close());
 }
 
-await app.listen({ host: '127.0.0.1', port: settings.port });
+await app.listen({ host: '127.0.0.1', port });

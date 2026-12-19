@@ -12,7 +12,7 @@ const owners = {
   // `PriceChart`: the only component that knows about Lightweight Charts.
   lightweightCharts: [],
   // `PriceFeed`: owns the client's socket.
-  webSocket: [],
+  webSocket: ['apps/web/src/prices/price-feed.ts'],
   // Watchlist storage: validates what it reads and handles storage failures.
   localStorage: [],
 };

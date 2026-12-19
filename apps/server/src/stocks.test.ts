@@ -2,9 +2,10 @@ import { ErrorResponseSchema, StocksResponseSchema } from '@mini-trading/contrac
 import { expect, it } from 'vitest';
 import { buildApp } from './app.ts';
 import { createSimulator } from './simulator/simulator.ts';
+import { defaultPrices } from './test-support.ts';
 
 it('lists the first stocks of the catalogue', async () => {
-  await using app = buildApp({ provider: createSimulator({ stockCount: 50 }) });
+  await using app = buildApp({ provider: createSimulator({ ...defaultPrices, stockCount: 50 }) });
 
   const response = await app.inject('/api/stocks');
 
@@ -19,7 +20,7 @@ it('lists the first stocks of the catalogue', async () => {
 });
 
 it('lists up to 100 stocks with unique symbols', async () => {
-  await using app = buildApp({ provider: createSimulator({ stockCount: 100 }) });
+  await using app = buildApp({ provider: createSimulator({ ...defaultPrices, stockCount: 100 }) });
 
   const { stocks } = StocksResponseSchema.parse((await app.inject('/api/stocks')).json());
 
@@ -28,7 +29,10 @@ it('lists up to 100 stocks with unique symbols', async () => {
 });
 
 it('hides the cause when the provider fails', async () => {
-  const provider = { listStocks: () => Promise.reject(new Error('feed password expired')) };
+  const provider = {
+    ...createSimulator({ ...defaultPrices, stockCount: 50 }),
+    listStocks: () => Promise.reject(new Error('feed password expired')),
+  };
   const log: string[] = [];
   await using app = buildApp({ provider, logger: { stream: { write: (line) => log.push(line) } } });
 
