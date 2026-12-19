@@ -101,9 +101,11 @@ The import and ownership rules are lint errors, set in `eslint.config.js`. `esli
 Work is tracked in GitHub Issues. The spec for the whole app is [#1](https://github.com/Nesterrr/mini-trading-app/issues/1), and each slice of [docs/plan.md](docs/plan.md) is one of its sub-issues. The next slice is the open one with no open blockers.
 
 1. Assign the issue to yourself.
-2. A slice issue starts short. Before writing code, add the slice's decisions, acceptance criteria and tests to it, and change the label from `needs-triage` to `ready-for-human` or `ready-for-agent`. [#2](https://github.com/Nesterrr/mini-trading-app/issues/2) shows the expected level of detail.
-3. Work on a branch from `main` and open a pull request with `Closes #<n>`; the template asks for a summary, evidence and the merge danger. `main` is protected: changes reach it only through a pull request with green CI, and force pushes are blocked.
-4. Notes found during the work go in comments on the issue.
+2. Estimate the slice's size before planning it. If it is much bigger than [#2](https://github.com/Nesterrr/mini-trading-app/issues/2) (about 900 lines), or brings up several new layers at once, split it first: new sub-issues of the spec, each blocked by the one before, and the split in [docs/plan.md](docs/plan.md). Slice 3 was split this way into #3, #10 and #11.
+3. A slice issue starts short. Before writing code, add the slice's decisions, acceptance criteria and tests to it, and change the label from `needs-triage` to `ready-for-human` or `ready-for-agent`. [#2](https://github.com/Nesterrr/mini-trading-app/issues/2) shows the expected level of detail. Check each decision against the ADR rule in [docs/agents/domain.md](docs/agents/domain.md): one that is hard to reverse, surprising without context and the result of a real trade-off gets an ADR in the same pull request.
+4. Work on a branch from `main` and open a pull request with `Closes #<n>`; the template asks for a summary, evidence and the merge danger. `main` is protected: changes reach it only through a pull request with green CI, and force pushes are blocked.
+5. Before merging, review the branch against `main` on two separate axes: **Standards**, whether the code follows this repository's documented rules, and **Spec**, whether it does what the issue asks, no more and no less. Fix the Spec findings in the same pull request. With Claude Code, `/mattpocock-skills:code-review` runs both axes in separate agents; type the full name, because Claude Code has a built-in `/code-review` that only looks for bugs.
+6. Notes found during the work go in comments on the issue.
 
 A slice is done when it meets the "done" list in [docs/plan.md](docs/plan.md).
 
