@@ -100,6 +100,10 @@ _Avoid_: online, connected, real-time
 Said of a price shown after the connection was lost, which may no longer be current. A stock that has not moved, and a final price, are not stale.
 _Avoid_: old, outdated, frozen
 
+**Unavailable price**:
+Said of a stock that still has no price some seconds after the app first asked for it. It is shown as a dash, never as zero or an empty cell. A stock that had a price and lost its connection is stale, not unavailable.
+_Avoid_: missing, empty, no data
+
 **Pause**:
 Holding the displayed prices still while quotes keep arriving, until the user resumes.
 _Avoid_: freeze, stop
@@ -121,3 +125,7 @@ _Avoid_: watchlist filter
 **Price highlight**:
 A brief background on a stock's price that fades soon after the price changes. It looks the same whichever way the price moved.
 _Avoid_: flash, tint, blink
+
+**Skeleton**:
+A grey shape that stands where content will appear while it loads.
+_Avoid_: placeholder, shimmer, loader

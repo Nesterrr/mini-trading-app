@@ -108,7 +108,7 @@ The import and ownership rules are lint errors, set in `eslint.config.js`. `esli
 Work is tracked in GitHub Issues. The spec for the whole app is [#1](https://github.com/Nesterrr/mini-trading-app/issues/1), and each slice of [docs/plan.md](docs/plan.md) is one of its sub-issues. The next slice is the open one with no open blockers.
 
 1. Assign the issue to yourself.
-2. Estimate the slice's size before planning it. If it is much bigger than [#2](https://github.com/Nesterrr/mini-trading-app/issues/2) (about 900 lines), or brings up several new layers at once, split it first: new sub-issues of the spec, each blocked by the one before, and the split in [docs/plan.md](docs/plan.md). Slice 3 was split this way into #3, #10 and #11.
+2. Estimate the slice's size before planning it. If it is much bigger than [#2](https://github.com/Nesterrr/mini-trading-app/issues/2) (about 900 lines), or brings up several new layers at once, split it first: new sub-issues of the spec, each blocked by the one before, and the split in [docs/plan.md](docs/plan.md). Slice 3 was split this way into #3, #10, #11 and #17; #17 was split out of #11 to keep the platform work apart from the feature.
 3. A slice issue starts short. Before writing code, add the slice's decisions, acceptance criteria and tests to it, and change the label from `needs-triage` to `ready-for-human` or `ready-for-agent`. [#2](https://github.com/Nesterrr/mini-trading-app/issues/2) shows the expected level of detail. Names in the decisions come from [GLOSSARY.md](GLOSSARY.md), as they do in code. Check each decision against the ADR rule in [docs/agents/domain.md](docs/agents/domain.md): one that is hard to reverse, surprising without context and the result of a real trade-off gets an ADR in the same pull request.
 4. Work on a branch from `main`, test-first: one failing test at a seam (see "Tests" below), then the code that makes it pass, one behaviour at a time. With Claude Code, `/mattpocock-skills:tdd` runs this loop.
 5. A change to what the user sees is looked at in the running app (`pnpm dev`) before the pull request: jsdom runs no CSS, so green tests do not show it. The screenshot goes in the template's evidence.
@@ -124,7 +124,7 @@ Tests use the app the way its user does and check what that user can see. They d
 
 - **Server:** build the app with `buildApp` and test settings, then send real requests (`app.inject`) and, from #3, real socket messages. Example: `apps/server/src/stocks.test.ts`.
 - **Web app:** render `<App />` with fake `fetch`, `WebSocket` and timers, then act and check through the page with Testing Library. Example: `apps/web/src/stock-list.test.tsx`.
-- **Browser:** one or two Playwright scenarios against the real system, from #11.
+- **Browser:** one or two Playwright scenarios against the real system, from #17.
 
 Fake data is typed with the contracts, so it cannot drift from the real messages. Tests control time; they never sleep.
 
