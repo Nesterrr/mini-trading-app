@@ -16,4 +16,4 @@ Closes #<!-- issue number -->
 
 ## Done
 
-- [ ] Meets the "done" list in [docs/plan.md](../blob/main/docs/plan.md), including moving what the next person needs out of the issue.
+- [ ] Meets the "done" list in [docs/plan.md](https://github.com/Nesterrr/mini-trading-app/blob/main/docs/plan.md), including moving what the next person needs out of the issue.
