@@ -41,6 +41,7 @@ Environment variables, all optional. An invalid value stops the server with a me
 | `apps/server`        | Fastify server                                            |
 | `packages/contracts` | Zod schemas and types shared by the client and the server |
 | `docs`               | Decisions, open questions and the plan                    |
+| `GLOSSARY.md`        | The domain terms and the words to avoid                   |
 
 ## Architecture
 
@@ -130,6 +131,7 @@ Run `pnpm check` to run the CI checks locally. Focused, skipped and assertion-fr
 
 - If a change goes against [docs/decisions.md](docs/decisions.md), update that entry in the same pull request and say why it changed. A new decision that is hard to reverse gets an ADR in `docs/adr/`; the rule is in [docs/agents/domain.md](docs/agents/domain.md).
 - Questions for the author of the brief go in [docs/open-questions.md](docs/open-questions.md), each with a working assumption so that nothing blocks.
+- Domain terms are defined in [GLOSSARY.md](GLOSSARY.md). Use them in code, tests, issues and the UI, and add a term there when a new concept appears.
 - Everything in the repository is written in English.
 
 ### Working with an AI agent

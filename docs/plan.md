@@ -8,7 +8,7 @@ The work is cut into vertical slices (see "Build order" in [decisions.md](decisi
 - it has tests at the server and web-app seams;
 - its own corner cases and accessibility basics (keyboard, focus, labels) are covered;
 - `pnpm check` passes;
-- what the next person needs from the issue is in the repository: a changed or new decision in `decisions.md` or an ADR (see [agents/domain.md](agents/domain.md)), a new setting or known limit in the README, and the reason for anything surprising in a comment next to the code. Then the issue is closed.
+- what the next person needs from the issue is in the repository: a changed or new decision in `decisions.md` or an ADR (see [agents/domain.md](agents/domain.md)), a new domain term in [GLOSSARY.md](../GLOSSARY.md), a new setting or known limit in the README, and the reason for anything surprising in a comment next to the code. Then the issue is closed.
 
 Shared parts (the store, the socket protocol, the layout) start in the first slice that needs them and grow with later ones. Each slice has its own issue, a sub-issue of the spec, where its status is kept. Numbers in brackets are user stories from the spec.
 
