@@ -2,6 +2,8 @@
 
 Each entry gives the decision, the reason and what we give up. Points to confirm with the author of the brief are in [open-questions.md](open-questions.md).
 
+This is the design agreed before implementation, kept current by editing entries in place. A new decision that is hard to reverse gets an ADR in `docs/adr/` instead; see [agents/domain.md](agents/domain.md).
+
 ## Accepted
 
 ### Scope: the three features in the brief

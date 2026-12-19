@@ -128,7 +128,7 @@ Run `pnpm check` to run the CI checks locally. Focused, skipped and assertion-fr
 
 ### Decisions and questions
 
-- If a change goes against [docs/decisions.md](docs/decisions.md), update the decision in the same pull request and say why it changed.
+- If a change goes against [docs/decisions.md](docs/decisions.md), update that entry in the same pull request and say why it changed. A new decision that is hard to reverse gets an ADR in `docs/adr/`; the rule is in [docs/agents/domain.md](docs/agents/domain.md).
 - Questions for the author of the brief go in [docs/open-questions.md](docs/open-questions.md), each with a working assumption so that nothing blocks.
 - Everything in the repository is written in English.
 
@@ -138,4 +138,4 @@ Optional. [CLAUDE.md](CLAUDE.md) holds the instructions for Claude Code, and `do
 
 ## Decisions
 
-[docs/decisions.md](docs/decisions.md) records each decision with its reasons and trade-offs.
+[docs/decisions.md](docs/decisions.md) records the design with its reasons and trade-offs. Decisions made after it are ADRs in `docs/adr/`.
