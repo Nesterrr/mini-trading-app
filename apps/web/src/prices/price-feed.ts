@@ -98,9 +98,8 @@ export class PriceFeed {
     socket.addEventListener('message', (event: MessageEvent) => {
       if (socket === this.#socket) this.#receive(event.data);
     });
-    socket.addEventListener('close', () => {
-      if (socket === this.#socket) this.#socket = undefined;
-    });
+    // A closed socket stays the current one, so the feed does not open another and the
+    // shown prices stay as they are. Reconnection arrives in #6.
   }
 
   #send(type: ClientMessage['type'], symbols: string[]) {

@@ -124,6 +124,16 @@ it('keeps the subscription while searching, so prices are current when the searc
   expect(priceOf('Microsoft Corporation')).toBe('$410.00');
 });
 
+it('keeps the shown prices when the socket closes, without opening another', async () => {
+  const { socket, serverSends } = await renderLive();
+  serverSends(snapshot(quote('AAPL', 187.3)));
+
+  act(() => socket.serverClose());
+
+  expect(priceOf('Apple Inc.')).toBe('$187.30');
+  expect(FakeSocket.instances).toHaveLength(1);
+});
+
 it('says the data is simulated', async () => {
   await renderLive();
 

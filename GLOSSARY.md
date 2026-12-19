@@ -69,6 +69,10 @@ _Avoid_: feed, vendor, data source
 The provider that makes up prices. For the same settings and the same moment it always gives the same price.
 _Avoid_: mock, fake market
 
+**Tick**:
+One step of the simulator's clock for a stock. A price can change only when a new tick starts, and the tick rate sets how many ticks a second each stock has. A tick is a moment inside the simulator, not a message: what reaches the client is a quote, in a snapshot or an update.
+_Avoid_: step, frame
+
 **Subscription**:
 A client's request to receive quotes for a set of symbols.
 
