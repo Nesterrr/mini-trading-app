@@ -1,5 +1,7 @@
-import { useId, useRef, useState } from 'react';
+import { useId, useMemo, useRef, useState } from 'react';
+import { usePriceSubscription } from '../prices/price-feed-context.ts';
 import { filterStocks, normaliseSearch, resultsMessage } from './search.ts';
+import { StockPrice } from './StockPrice.tsx';
 import { useStocks } from './use-stocks.ts';
 
 const placeholderRows = 8;
@@ -17,6 +19,11 @@ export function StockList() {
     setSearchText('');
     searchBox.current?.focus();
   }
+
+  // One subscription for the whole list, whatever the search shows, so prices are
+  // current when a search is cleared.
+  const symbols = useMemo(() => stocks.data?.map((stock) => stock.symbol) ?? [], [stocks.data]);
+  usePriceSubscription(symbols);
 
   const search = normaliseSearch(searchText);
   const shown = stocks.isSuccess ? filterStocks(stocks.data, search) : [];
@@ -84,12 +91,15 @@ export function StockList() {
           {shown.map((stock) => (
             <li
               key={stock.symbol}
-              className="flex items-baseline justify-between gap-3 border-b border-slate-200 py-2 dark:border-slate-800"
+              className="flex items-center justify-between gap-3 border-b border-slate-200 py-2 dark:border-slate-800"
             >
-              <span className="truncate">{stock.name}</span>
-              <span className="font-mono text-sm text-slate-600 dark:text-slate-400">
-                {stock.symbol}
+              <span className="flex min-w-0 flex-col">
+                <span className="truncate">{stock.name}</span>
+                <span className="font-mono text-sm text-slate-600 dark:text-slate-400">
+                  {stock.symbol}
+                </span>
               </span>
+              <StockPrice symbol={stock.symbol} currency={stock.currency} />
             </li>
           ))}
         </ul>

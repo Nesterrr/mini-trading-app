@@ -2,9 +2,10 @@ import { ErrorResponseSchema } from '@mini-trading/contracts';
 import { expect, it } from 'vitest';
 import { buildApp } from './app.ts';
 import { createSimulator } from './simulator/simulator.ts';
+import { defaultPrices } from './test-support.ts';
 
 it('answers an unknown route with a NOT_FOUND error', async () => {
-  await using app = buildApp({ provider: createSimulator({ stockCount: 50 }) });
+  await using app = buildApp({ provider: createSimulator({ ...defaultPrices, stockCount: 50 }) });
 
   const response = await app.inject('/api/nothing-here');
 
