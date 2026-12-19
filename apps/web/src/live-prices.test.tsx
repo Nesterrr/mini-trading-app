@@ -15,15 +15,15 @@ it('subscribes to every stock in the list over /ws', async () => {
   expect(socket.sent).toEqual([{ type: 'subscribe', symbols: ['AAPL', 'MSFT', 'BRK.B'] }]);
 });
 
-it('shows a dash until the first quote, then the price in its currency', async () => {
+it('shows the price in its currency once the first quote arrives', async () => {
   const { serverSends } = await renderLive();
-  expect(priceOf('Apple Inc.')).toBe('—No price yet');
+  expect(priceOf('Apple Inc.')).toBe('Loading price');
 
   serverSends(snapshot(quote('AAPL', 187.3), quote('MSFT', 1234.5)));
 
   expect(priceOf('Apple Inc.')).toBe('$187.30');
   expect(priceOf('Microsoft Corporation')).toBe('$1,234.50');
-  expect(priceOf('Berkshire Hathaway Inc.')).toBe('—No price yet');
+  expect(priceOf('Berkshire Hathaway Inc.')).toBe('Loading price');
 });
 
 it('applies a newer update and ignores an older one', async () => {

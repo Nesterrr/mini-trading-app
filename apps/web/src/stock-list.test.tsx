@@ -38,9 +38,9 @@ it('shows placeholders, then every stock with its name and ticker', async () => 
     'listitem',
   );
   expect(rows.map((row) => row.textContent)).toEqual([
-    'Apple Inc.AAPL—No price yet',
-    'Microsoft CorporationMSFT—No price yet',
-    'Berkshire Hathaway Inc.BRK.B—No price yet',
+    'Apple Inc.AAPLLoading price',
+    'Microsoft CorporationMSFTLoading price',
+    'Berkshire Hathaway Inc.BRK.BLoading price',
   ]);
   expect(screen.queryByText('Loading stocks…')).not.toBeInTheDocument();
   expect(fetch).toHaveBeenCalledWith('/api/stocks', expect.anything());

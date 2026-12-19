@@ -4,7 +4,18 @@ import {
   type ClientMessage,
 } from '@mini-trading/contracts';
 import type { Dispatch, UnknownAction } from '@reduxjs/toolkit';
-import { quotesReleased, snapshotReceived, updateReceived } from './quotes-slice.ts';
+import {
+  pricesUnavailable,
+  quotesReleased,
+  snapshotReceived,
+  updateReceived,
+} from './quotes-slice.ts';
+
+/**
+ * How long a stock may go without its first price before it shows as unavailable. See
+ * "Before the first price" in docs/decisions.md.
+ */
+export const firstPriceWaitMs = 5000;
 
 export interface PriceFeedOptions {
   /** Where `WS /ws` is, such as `ws://localhost:5173/ws`. */
@@ -26,6 +37,8 @@ export class PriceFeed {
   readonly #subscribed = new Set<string>();
   /** Symbols released since the last sync, whose quotes may need removing. */
   readonly #released = new Set<string>();
+  /** The wait for each wanted symbol that has had no quote yet. */
+  readonly #firstPriceWaits = new Map<string, ReturnType<typeof setTimeout>>();
   #socket: WebSocket | undefined;
   #syncScheduled = false;
 
@@ -37,7 +50,11 @@ export class PriceFeed {
   /** Asks for live quotes of these symbols until the returned function is called. */
   subscribe(symbols: readonly string[]): () => void {
     const unique = [...new Set(symbols)];
-    for (const symbol of unique) this.#wanted.set(symbol, (this.#wanted.get(symbol) ?? 0) + 1);
+    for (const symbol of unique) {
+      const count = this.#wanted.get(symbol) ?? 0;
+      this.#wanted.set(symbol, count + 1);
+      if (count === 0) this.#waitForFirstPrice(symbol);
+    }
     this.#scheduleSync();
 
     let released = false;
@@ -51,10 +68,27 @@ export class PriceFeed {
         } else {
           this.#wanted.delete(symbol);
           this.#released.add(symbol);
+          this.#stopWaiting(symbol);
         }
       }
       this.#scheduleSync();
     };
+  }
+
+  // The wait runs per symbol from when it is first wanted, not per row, so a row shown again
+  // keeps its dash. A symbol released and wanted again starts a new wait.
+  #waitForFirstPrice(symbol: string) {
+    if (this.#firstPriceWaits.has(symbol)) return;
+    const wait = setTimeout(() => {
+      this.#firstPriceWaits.delete(symbol);
+      this.#dispatch(pricesUnavailable([symbol]));
+    }, firstPriceWaitMs);
+    this.#firstPriceWaits.set(symbol, wait);
+  }
+
+  #stopWaiting(symbol: string) {
+    clearTimeout(this.#firstPriceWaits.get(symbol));
+    this.#firstPriceWaits.delete(symbol);
   }
 
   // Changes made together, such as a re-render that releases and asks again, are sent
@@ -128,6 +162,7 @@ export class PriceFeed {
     // A message may still carry stocks released since it was sent.
     const quotes = message.quotes.filter((quote) => this.#wanted.has(quote.symbol));
     if (quotes.length === 0) return;
+    for (const quote of quotes) this.#stopWaiting(quote.symbol);
     this.#dispatch(message.type === 'snapshot' ? snapshotReceived(quotes) : updateReceived(quotes));
   }
 }

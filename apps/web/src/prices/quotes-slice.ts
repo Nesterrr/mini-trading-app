@@ -9,9 +9,11 @@ export type QuotesState = {
    * not the quote, because a first price and a snapshot must not highlight.
    */
   moves: Record<string, number>;
+  /** Stocks whose price is unavailable: still none some seconds after it was first asked for. */
+  unavailable: Record<string, true>;
 };
 
-const initialState: QuotesState = { bySymbol: {}, moves: {} };
+const initialState: QuotesState = { bySymbol: {}, moves: {}, unavailable: {} };
 
 export const quotesSlice = createSlice({
   name: 'quotes',
@@ -19,7 +21,10 @@ export const quotesSlice = createSlice({
   reducers: {
     /** A snapshot is the server's current view, so it always replaces what is stored. */
     snapshotReceived(state, { payload }: PayloadAction<Quote[]>) {
-      for (const quote of payload) state.bySymbol[quote.symbol] = quote;
+      for (const quote of payload) {
+        state.bySymbol[quote.symbol] = quote;
+        delete state.unavailable[quote.symbol];
+      }
     },
     /** An update may arrive late; it only replaces an older quote. */
     updateReceived(state, { payload }: PayloadAction<Quote[]>) {
@@ -30,16 +35,22 @@ export const quotesSlice = createSlice({
           state.moves[quote.symbol] = (state.moves[quote.symbol] ?? 0) + 1;
         }
         state.bySymbol[quote.symbol] = quote;
+        delete state.unavailable[quote.symbol];
       }
+    },
+    pricesUnavailable(state, { payload }: PayloadAction<string[]>) {
+      for (const symbol of payload) state.unavailable[symbol] = true;
     },
     /** Quotes of stocks nobody shows any more. */
     quotesReleased(state, { payload }: PayloadAction<string[]>) {
       for (const symbol of payload) {
         delete state.bySymbol[symbol];
         delete state.moves[symbol];
+        delete state.unavailable[symbol];
       }
     },
   },
 });
 
-export const { snapshotReceived, updateReceived, quotesReleased } = quotesSlice.actions;
+export const { snapshotReceived, updateReceived, pricesUnavailable, quotesReleased } =
+  quotesSlice.actions;
