@@ -2,7 +2,9 @@ import { useId, useMemo, useRef, useState } from 'react';
 import { usePriceSubscription } from '../prices/price-feed-context.ts';
 import { filterStocks, normaliseSearch, resultsMessage } from './search.ts';
 import { PriceCell } from './PriceCell.tsx';
+import { RowLink } from './RowLink.tsx';
 import { skeletonClass } from './skeleton.ts';
+import { useSelectedSymbol } from './selected-stock.ts';
 import { useStocks } from './use-stocks.ts';
 
 const skeletonRows = 8;
@@ -12,6 +14,7 @@ const buttonClass =
 
 export function StockList() {
   const stocks = useStocks();
+  const selectedSymbol = useSelectedSymbol();
   const [searchText, setSearchText] = useState('');
   const searchId = useId();
   const searchBox = useRef<HTMLInputElement>(null);
@@ -89,14 +92,26 @@ export function StockList() {
           {shown.map((stock) => (
             <li
               key={stock.symbol}
-              className="flex items-center justify-between gap-3 border-b border-slate-200 py-2 dark:border-slate-800"
+              // The focus ring goes round the whole row, which the link covers.
+              className={`relative flex items-center justify-between gap-3 border-b border-l-4 border-b-slate-200 py-2 pr-1 pl-2 has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-blue-600 dark:border-b-slate-800 ${
+                stock.symbol === selectedSymbol
+                  ? 'border-l-blue-600 bg-blue-50 dark:border-l-blue-400 dark:bg-blue-950'
+                  : 'border-l-transparent hover:bg-slate-50 dark:hover:bg-slate-900'
+              }`}
             >
-              <span className="flex min-w-0 flex-col">
+              {/* The link's area covers the whole row; its name is only the stock's name and
+                  ticker, so it does not change with every price. */}
+              <RowLink
+                to="/"
+                search={{ symbol: stock.symbol }}
+                selected={stock.symbol === selectedSymbol}
+                className="flex min-w-0 flex-col outline-none after:absolute after:inset-0"
+              >
                 <span className="truncate">{stock.name}</span>
                 <span className="font-mono text-sm text-slate-600 dark:text-slate-400">
                   {stock.symbol}
                 </span>
-              </span>
+              </RowLink>
               <PriceCell symbol={stock.symbol} currency={stock.currency} />
             </li>
           ))}

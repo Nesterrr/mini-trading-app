@@ -33,7 +33,8 @@ it('shows skeletons, then every stock with its name and ticker', async () => {
 
   render(<App />);
 
-  expect(screen.getByText('Loading stocks…')).toBeInTheDocument();
+  // The router shows the page after its first load, a moment after the render.
+  expect(await screen.findByText('Loading stocks…')).toBeInTheDocument();
   const rows = await within(await screen.findByRole('list', { name: 'All stocks' })).findAllByRole(
     'listitem',
   );

@@ -175,7 +175,7 @@ The simulator calculates each price as a function of seed, symbol and time. It d
 
 For example, `/?symbol=AAPL&period=1M`.
 
-TanStack Router reads and writes them: one code-based route, with the search parsed by a Zod schema. The period belongs to the page, not to a stock, so choosing another stock keeps it. Once the user chooses a stock or a period, both go into the URL.
+TanStack Router reads and writes them: one code-based route, with the search parsed by a Zod schema. The search is read and written as plain strings rather than the router's default JSON values, so a symbol such as `123` stays a string and stays an opaque key. The period belongs to the page, not to a stock, so choosing another stock keeps it. Once the user chooses a stock or a period, both go into the URL.
 
 **Why:** Reload, the Back button and shared links keep the selected stock and chart period. Query parameters fit because there is one page, and the selection only changes what its widgets show. The router turns each list row into a real link, so "open in new tab" works, and it parses the search like any other input. Writing both parameters means a reload after changing the period keeps the stock that the first visit chose.
 

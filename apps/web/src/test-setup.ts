@@ -12,4 +12,6 @@ afterEach(() => {
   cleanup();
   vi.unstubAllGlobals();
   vi.useRealTimers();
+  // jsdom keeps one page address for a whole test file.
+  window.history.replaceState(null, '', '/');
 });
