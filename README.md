@@ -30,6 +30,8 @@ Environment variables, all optional. An invalid value stops the server with a me
 
 Prices come from a simulator: a sum of sine waves with a little noise per tick, calculated from the seed, the symbol and the time, so nothing is stored and a restart gives the same prices. The movement is periodic and does not look like a real market.
 
+If the server runs on another port, start the web app with `SERVER_PORT` set to it, so that its proxy for `/api` and `/ws` follows. The browser tests do this to run next to `pnpm dev`.
+
 ## Commands
 
 | Command       | What it does                                          |
@@ -37,6 +39,7 @@ Prices come from a simulator: a sum of sine waves with a little noise per tick, 
 | `pnpm dev`    | Runs the web app and the server, logging to `dev.log` |
 | `pnpm check`  | Runs lint, type checks, tests and the build           |
 | `pnpm test`   | Runs the tests once                                   |
+| `pnpm e2e`    | Builds the app and runs the browser tests             |
 | `pnpm format` | Formats the code                                      |
 
 ## Structure
@@ -46,6 +49,7 @@ Prices come from a simulator: a sum of sine waves with a little noise per tick, 
 | `apps/web`            | React client                                              |
 | `apps/server`         | Fastify server                                            |
 | `packages/contracts`  | Zod schemas and types shared by the client and the server |
+| `e2e`                 | Playwright browser tests                                  |
 | `docs`                | Decisions, open questions and the plan                    |
 | `GLOSSARY.md`         | The domain terms and the words to avoid                   |
 | `CODING_STANDARDS.md` | The rules a review checks, and where each is written      |
@@ -124,7 +128,7 @@ Tests use the app the way its user does and check what that user can see. They d
 
 - **Server:** build the app with `buildApp` and test settings, then send real requests (`app.inject`) and, from #3, real socket messages. Example: `apps/server/src/stocks.test.ts`.
 - **Web app:** render `<App />` with fake `fetch`, `WebSocket` and timers, then act and check through the page with Testing Library. Example: `apps/web/src/stock-list.test.tsx`.
-- **Browser:** one or two Playwright scenarios against the real system, from #17.
+- **Browser:** one or two Playwright scenarios in `e2e/`, against the built web app and a real server. They find elements by role and accessible name, as the web-app tests do. `pnpm e2e` starts both on their own ports (3101 and 4173), so it runs next to `pnpm dev`. Run `pnpm exec playwright install chromium` once first. Example: `e2e/price-updates.spec.ts`.
 
 Fake data is typed with the contracts, so it cannot drift from the real messages. Tests control time; they never sleep.
 
@@ -134,7 +138,7 @@ Fake data is typed with the contracts, so it cannot drift from the real messages
 | ---------------------------- | ------------------------------------------------------------------------------- |
 | `git commit`                 | ESLint and Prettier on the staged files; a blank line after the message subject |
 | `git push`                   | Type checks and all tests                                                       |
-| Pull request, push to `main` | CI: lint, type checks, tests and the build                                      |
+| Pull request, push to `main` | CI: lint, type checks, tests and the build; the browser tests in their own job  |
 
 Run `pnpm check` to run the CI checks locally. Focused, skipped and assertion-free tests fail the lint.
 

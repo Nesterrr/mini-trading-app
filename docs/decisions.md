@@ -287,7 +287,7 @@ A Claude Code `Stop` hook in `.claude/settings.json` runs `.claude/hooks/check-o
 - In the web app, only `PriceFeed` uses `WebSocket`, and only the watchlist storage module uses `localStorage`. Tests may fake both.
 - In the server, only the entry point and the simulator itself import the simulator. Tests may use it.
 - `eslint-disable` comments have no effect and fail the lint (`noInlineConfig`).
-- Test files follow `@vitest/eslint-plugin`'s recommended rules: no `only`, no `skip`, no test without an assertion, no assertion inside a condition.
+- Test files follow `@vitest/eslint-plugin`'s recommended rules: no `only`, no `skip`, no test without an assertion, no assertion inside a condition. The browser tests in `e2e/` follow `eslint-plugin-playwright`'s recommended rules, which cover the same ground.
 
 Owning modules are listed in `owners` at the top of the config. Until a module exists, its dependency is banned everywhere; the slice that creates it adds its path.
 

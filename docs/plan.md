@@ -33,3 +33,4 @@ Checked on 2026-12-17.
 
 - **Node 24 LTS.** Vitest 5 and ESLint 10 do not support Node 23.
 - **TypeScript 6.0.** `typescript-eslint` 8.76 requires a version below 6.1, which rules out TypeScript 7.
+- **Playwright 1.66** (checked on 2026-12-21). It needs Node 20 or later.
