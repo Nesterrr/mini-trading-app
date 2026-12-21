@@ -259,7 +259,7 @@ The spec is a parent issue, and each slice in [plan.md](plan.md) is a sub-issue 
 
 ### Quality checks: deterministic checks before every commit and push
 
-A Husky pre-commit hook runs lint-staged on the staged files (ESLint with `--max-warnings 0`, then Prettier). A pre-push hook runs `pnpm typecheck` and `pnpm test` on the whole project. Build and Playwright run only in CI.
+A Husky pre-commit hook runs lint-staged on the staged files (ESLint with `--max-warnings 0`, then Prettier). A commit-msg hook rejects a message with no blank line after its subject, or a subject over 80 characters: git would read a glued first paragraph as the subject, and the fix would mean rewriting a pushed branch. A pre-push hook runs `pnpm typecheck` and `pnpm test` on the whole project. Build and Playwright run only in CI.
 
 **Why:** Code is checked on the developer's machine, not only after a push, and the hooks live in the repository, so they work for anyone who clones it, human or agent. They hold only deterministic checks: they give the same answer for the same code. Judgement, such as whether a slice matches the spec, belongs in review. ESLint runs without `--fix`, so a lint error stops the commit and gets fixed on purpose rather than silently. Types and tests run on the whole project, because a change in one file can break another.
 

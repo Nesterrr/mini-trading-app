@@ -1,0 +1,14 @@
+# The subject is the first line; a body starts after one blank line. Without that line,
+# git reads the whole first paragraph as the subject, and fixing it means rewriting history.
+message=$(grep -v '^#' "$1")
+subject=$(printf '%s\n' "$message" | sed -n 1p)
+second=$(printf '%s\n' "$message" | sed -n 2p)
+
+if [ -n "$second" ]; then
+  echo "commit-msg: leave a blank line after the subject." >&2
+  exit 1
+fi
+if [ "${#subject}" -gt 80 ]; then
+  echo "commit-msg: keep the subject to 80 characters (it has ${#subject})." >&2
+  exit 1
+fi
