@@ -2,9 +2,27 @@ import { act, screen, waitFor, within } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import { expect, it } from 'vitest';
 import { crosshairLabel, shownPoints, timeScaleLabel } from './test-chart.ts';
-import { history, renderLive, rowOf, time } from './test-live.tsx';
+import type { Period } from '@mini-trading/contracts';
+import { history, renderLive, rowOf, time, type HistoryResponder } from './test-live.tsx';
 
 const hour = 60 * 60_000;
+const day = 24 * hour;
+
+/** Each period's interval, as the spec gives it. */
+const intervals: Record<Period, number> = {
+  '1D': 5 * 60_000,
+  '1W': hour / 2,
+  '1M': 2 * hour,
+  '3M': 6 * hour,
+  '1Y': day,
+  '5Y': 7 * day,
+};
+
+/** Answers each period with two points at that period's interval. */
+const historyAtIntervals: HistoryResponder = (symbol, period) =>
+  Promise.resolve(
+    Response.json(history(symbol, [1, 2], { period, intervalMs: intervals[period] })),
+  );
 
 function periodSwitcher() {
   return within(screen.getByRole('region', { name: 'Stock detail' })).getByRole('group', {
@@ -149,7 +167,10 @@ it('shows the cached chart of a period chosen again while it reloads', async () 
 const lateEvening = Date.UTC(2026, 2, 2, 20) / 1000;
 
 it.each(['1Y', '5Y'])('labels %s with UTC dates', async (period) => {
-  await renderLive({ url: `/?symbol=MSFT&period=${period}` });
+  await renderLive({
+    url: `/?symbol=MSFT&period=${period}`,
+    respondToHistory: historyAtIntervals,
+  });
   await waitFor(() => expect(shownPoints()).toBeDefined());
 
   expect(crosshairLabel(lateEvening)).toBe('Mar 2, 2026');
@@ -157,7 +178,7 @@ it.each(['1Y', '5Y'])('labels %s with UTC dates', async (period) => {
 });
 
 it('labels a cached period in local time again after 1Y', async () => {
-  await renderLive({ url: '/?symbol=MSFT&period=3M' });
+  await renderLive({ url: '/?symbol=MSFT&period=3M', respondToHistory: historyAtIntervals });
   await waitFor(() => expect(shownPoints()).toBeDefined());
   await userEvent.click(periodButton('1Y'));
   await waitFor(() => expect(timeScaleLabel(lateEvening, 'DayOfMonth')).toBe('Mar 2'));
@@ -166,4 +187,20 @@ it('labels a cached period in local time again after 1Y', async () => {
   await userEvent.click(periodButton('3M'));
 
   await waitFor(() => expect(timeScaleLabel(lateEvening, 'DayOfMonth')).toBe('Mar 3'));
+});
+
+it('switches the period from the keyboard', async () => {
+  await renderLive({ url: '/?symbol=MSFT' });
+  await waitFor(() => expect(shownPoints()).toBeDefined());
+
+  periodButton('1D').focus();
+  await userEvent.tab();
+  expect(periodButton('1W')).toHaveFocus();
+  await userEvent.keyboard('{Enter}');
+  await waitFor(() => expect(periodButton('1W')).toHaveAttribute('aria-pressed', 'true'));
+
+  await userEvent.tab();
+  await userEvent.keyboard(' ');
+  await waitFor(() => expect(periodButton('1M')).toHaveAttribute('aria-pressed', 'true'));
+  expect(window.location.search).toBe('?symbol=MSFT&period=1M');
 });

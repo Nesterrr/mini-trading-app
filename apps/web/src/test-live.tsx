@@ -1,13 +1,13 @@
 // Shared setup for web app tests that need live prices: the app with the stock list loaded
 // and the socket open, plus typed messages for the test to play the server.
-import type {
-  HistoryResponse,
-  Period,
-  PricePoint,
-  Quote,
-  ServerMessage,
-  Stock,
-  StocksResponse,
+import {
+  PeriodSchema,
+  type HistoryResponse,
+  type PricePoint,
+  type Quote,
+  type ServerMessage,
+  type Stock,
+  type StocksResponse,
 } from '@mini-trading/contracts';
 import { act, render, screen, waitFor, within } from '@testing-library/react';
 import { expect, vi } from 'vitest';
@@ -58,7 +58,10 @@ export function history(
 }
 
 /** The server's answer to a history request for `symbol` over `period`. */
-export type HistoryResponder = (symbol: string, period: Period) => Promise<Response>;
+export type HistoryResponder = (
+  symbol: string,
+  period: HistoryResponse['period'],
+) => Promise<Response>;
 
 const someHistory: HistoryResponder = (symbol) =>
   Promise.resolve(Response.json(history(symbol, [100, 101])));
@@ -80,7 +83,8 @@ export async function renderLive({
   const fetch = vi.fn((path: string) => {
     const historyOf = /^\/api\/stocks\/([^/]+)\/history\?period=(\w+)$/.exec(path);
     if (historyOf?.[1] && historyOf[2]) {
-      return respondToHistory(decodeURIComponent(historyOf[1]), historyOf[2] as Period);
+      // Parsed, so a request for a period the contract lacks fails the test.
+      return respondToHistory(decodeURIComponent(historyOf[1]), PeriodSchema.parse(historyOf[2]));
     }
     if (path === '/api/stocks') return Promise.resolve(Response.json(body));
     return Promise.reject(new Error(`Unexpected request: ${path}`));

@@ -5,6 +5,8 @@ import { PriceChart } from './PriceChart.tsx';
 import { useSelectedPeriod } from './selected-period.ts';
 import { useHistory } from './use-history.ts';
 
+const day = 24 * 60 * 60_000;
+
 /** The selected stock's chart over the selected period, with the period switcher. */
 export function StockChart({ symbol }: { symbol: string }) {
   return (
@@ -38,6 +40,8 @@ function ChartBody({ symbol }: { symbol: string }) {
       </div>
     );
   }
-  const dates = period === '1Y' || period === '5Y' ? 'utc' : 'local';
+  // Points a day or more apart start at midnight UTC (1Y and 5Y), so they are labelled with UTC
+  // dates. Taken from the history rather than a list of periods, which only the server keeps.
+  const dates = history.data.intervalMs >= day ? 'utc' : 'local';
   return <PriceChart points={history.data.points} dates={dates} />;
 }
