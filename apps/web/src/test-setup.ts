@@ -12,12 +12,7 @@ beforeEach(() => {
   vi.stubGlobal('WebSocket', FakeSocket);
   resetCharts();
   // jsdom has no media queries; the page is in the light scheme.
-  vi.stubGlobal('matchMedia', (query: string) => ({
-    matches: false,
-    media: query,
-    addEventListener() {},
-    removeEventListener() {},
-  }));
+  vi.stubGlobal('matchMedia', (query: string) => ({ matches: false, media: query }));
 });
 
 afterEach(() => {

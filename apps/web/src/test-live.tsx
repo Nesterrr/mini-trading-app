@@ -83,7 +83,6 @@ export async function renderLive({
   const socket = FakeSocket.latest();
   act(() => socket.open());
   return {
-    fetch,
     socket,
     serverSends: (message: ServerMessage | string) => act(() => socket.receive(message)),
   };
