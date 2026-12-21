@@ -1,4 +1,11 @@
-import type { ErrorResponse, Health, StocksResponse } from '@mini-trading/contracts';
+import {
+  HistoryParamsSchema,
+  HistoryQuerySchema,
+  type ErrorResponse,
+  type Health,
+  type HistoryResponse,
+  type StocksResponse,
+} from '@mini-trading/contracts';
 import websocket from '@fastify/websocket';
 import Fastify, { type FastifyServerOptions } from 'fastify';
 import { systemClock, type Clock } from './clock.ts';
@@ -47,6 +54,27 @@ export function buildApp({
   app.get('/api/stocks', async (): Promise<StocksResponse> => ({
     stocks: await provider.listStocks(),
   }));
+
+  app.get('/api/stocks/:symbol/history', async (request, reply) => {
+    const params = HistoryParamsSchema.safeParse(request.params);
+    const query = HistoryQuerySchema.safeParse(request.query);
+    if (!params.success || !query.success) {
+      const body: ErrorResponse = {
+        error: { code: 'INVALID_REQUEST', message: 'Expected a stock symbol and period=1D.' },
+      };
+      return reply.status(400).send(body);
+    }
+    const { symbol } = params.data;
+    const history = await provider.getHistory(symbol, query.data.period, clock.now());
+    if (!history) {
+      const body: ErrorResponse = {
+        error: { code: 'UNKNOWN_SYMBOL', message: `Unknown stock: ${symbol}` },
+      };
+      return reply.status(404).send(body);
+    }
+    const body: HistoryResponse = history;
+    return body;
+  });
 
   return app;
 }

@@ -3,14 +3,12 @@ import { usePriceSubscription } from '../prices/price-feed-context.ts';
 import { filterStocks, normaliseSearch, resultsMessage } from './search.ts';
 import { PriceCell } from './PriceCell.tsx';
 import { RowLink } from './RowLink.tsx';
+import { buttonClass } from './button.ts';
 import { skeletonClass } from './skeleton.ts';
 import { useSelectedSymbol } from './selected-stock.ts';
 import { useStocks } from './use-stocks.ts';
 
 const skeletonRows = 8;
-
-const buttonClass =
-  'rounded-md border border-slate-300 px-3 py-1.5 text-sm font-medium hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 dark:border-slate-700 dark:hover:bg-slate-800';
 
 export function StockList() {
   const stocks = useStocks();

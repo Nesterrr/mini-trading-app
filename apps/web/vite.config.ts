@@ -18,5 +18,8 @@ export default defineConfig({
   test: {
     environment: 'jsdom',
     setupFiles: './src/test-setup.ts',
+    // A zone far from UTC, with a half-hour offset and no daylight saving, so a test can
+    // tell local time labels from UTC ones.
+    env: { TZ: 'Asia/Kolkata' },
   },
 });
