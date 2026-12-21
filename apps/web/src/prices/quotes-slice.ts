@@ -38,8 +38,12 @@ export const quotesSlice = createSlice({
         delete state.unavailable[quote.symbol];
       }
     },
+    /**
+     * Stocks whose wait for a first price ran out. A stock that already has a quote is skipped:
+     * a symbol released and wanted again keeps its quote, so a new wait can end without one.
+     */
     pricesUnavailable(state, { payload }: PayloadAction<string[]>) {
-      for (const symbol of payload) state.unavailable[symbol] = true;
+      for (const symbol of payload) if (!state.bySymbol[symbol]) state.unavailable[symbol] = true;
     },
     /** Quotes of stocks nobody shows any more. */
     quotesReleased(state, { payload }: PayloadAction<string[]>) {

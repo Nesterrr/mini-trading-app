@@ -14,7 +14,7 @@ The work is cut into vertical slices (see "Build order" in [decisions.md](decisi
 Shared parts (the store, the socket protocol, the layout) start in the first slice that needs them and grow with later ones. Each slice has its own issue, a sub-issue of the spec, where its status is kept. Numbers in brackets are user stories from the spec.
 
 1. **Scaffold:** git repository, pnpm monorepo, TypeScript, linting, formatting, Vitest, CI, the rest of `CLAUDE.md`, starter README.
-2. **Stock list** ([#2](https://github.com/Nesterrr/mini-trading-app/issues/2)): `Stock` schema, the simulator's stock set and its settings with validation, `GET /api/stocks`, the list with names and tickers, search with an empty state, loading placeholders and an error with Retry. [1, 7, 8, 44, 46, 62, 70]
+2. **Stock list** ([#2](https://github.com/Nesterrr/mini-trading-app/issues/2)): `Stock` schema, the simulator's stock set and its settings with validation, `GET /api/stocks`, the list with names and tickers, search with an empty state, loading skeletons and an error with Retry. [1, 7, 8, 44, 46, 62, 70]
 3. **Live prices in the list**, in four slices, because it brings up the socket, the store and Playwright at once:
    - **3a. Live price** ([#3](https://github.com/Nesterrr/mini-trading-app/issues/3)): `Quote` schema and the price function, `WS /ws` with subscribe, snapshot and batches, `PriceFeed` and the Redux store, the price in each row, the "Simulated data" label. [2, 4, 63, 64, 68, 69]
    - **3b. Price change** ([#10](https://github.com/Nesterrr/mini-trading-app/issues/10)): daily change in each row, sign, arrow and colour, the change highlight, rows that keep their order. [3, 5, 6, 10]
