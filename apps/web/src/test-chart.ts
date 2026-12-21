@@ -34,6 +34,8 @@ export function createChart(container: HTMLElement, options: Record<string, unkn
         },
       };
     },
+    // A shallow merge, while the library merges deeply: enough while the app always passes
+    // whole option groups such as `localization` and `timeScale`.
     applyOptions(options: Record<string, unknown>) {
       record.options = { ...record.options, ...options };
     },

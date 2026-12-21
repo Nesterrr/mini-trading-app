@@ -49,7 +49,7 @@ pnpm downloads it into the project. The server runs TypeScript directly in Node,
 ### API: REST for lists and history, WebSocket for live prices
 
 - `GET /api/stocks`
-- `GET /api/stocks/:symbol/history?period=1D`
+- `GET /api/stocks/:symbol/history?period=`, with `1D`, `1W`, `1M`, `3M`, `1Y` or `5Y`
 - `WS /ws`: the client subscribes to symbols; the server replies with a snapshot, then sends updates
 
 **Why split them:** The stock list and history are requested once and then reused, which suits HTTP: status codes, caching, retries and easy debugging. Prices change without a request, which suits a socket. Sending history over the socket would mean building request matching, timeouts and retries ourselves.
@@ -126,6 +126,8 @@ Used only inside our own `PriceChart` component, so it can be replaced.
 **Why:** It is about half the size of DXcharts Lite, has an official accessibility plugin and a much larger user base.
 
 **Trade-off:** It requires a visible TradingView link, and it handles time in UTC only, so local-time labels are our job.
+
+Labels are made by our own formatters from unshifted timestamps: local time, except where points are a day or more apart (1Y and 5Y), which show UTC dates. Those points start at midnight UTC, and in local time west of Greenwich they would show as the day before. Before this, the entry implied every label was local; slice 4c (#22) added the UTC dates the spec asks for.
 
 ### Simulator settings: environment variables with working defaults
 
