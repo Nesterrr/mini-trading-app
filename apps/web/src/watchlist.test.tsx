@@ -193,7 +193,7 @@ it('shows live prices and daily changes in the watchlist, highlighting a moved p
   ).not.toBeNull();
 });
 
-it('selects a stock chosen in the watchlist and marks it current in both lists', async () => {
+it('selects a stock chosen in the watchlist and marks it selected in both lists', async () => {
   localStorage.setItem(storageKey, '{"version": 1, "symbols": ["AAPL", "MSFT"]}');
   await renderLive();
 
