@@ -44,18 +44,17 @@ function toDate(time: Time): Date {
   return new Date(time * 1000);
 }
 
+/** What a time scale label shows, for each kind of label. */
+const tickMarkFormats: Record<TickMarkType, Intl.DateTimeFormatOptions> = {
+  [TickMarkType.Year]: { year: 'numeric' },
+  [TickMarkType.Month]: { month: 'short' },
+  [TickMarkType.DayOfMonth]: { month: 'short', day: 'numeric' },
+  [TickMarkType.Time]: { hour: 'numeric', minute: '2-digit' },
+  [TickMarkType.TimeWithSeconds]: { hour: 'numeric', minute: '2-digit', second: '2-digit' },
+};
+
 function tickMarkLabel(time: Time, type: TickMarkType, locale: string): string {
-  const options: Intl.DateTimeFormatOptions =
-    type === TickMarkType.Year
-      ? { year: 'numeric' }
-      : type === TickMarkType.Month
-        ? { month: 'short' }
-        : type === TickMarkType.DayOfMonth
-          ? { month: 'short', day: 'numeric' }
-          : type === TickMarkType.Time
-            ? { hour: 'numeric', minute: '2-digit' }
-            : { hour: 'numeric', minute: '2-digit', second: '2-digit' };
-  return toDate(time).toLocaleString(locale, options);
+  return toDate(time).toLocaleString(locale, tickMarkFormats[type]);
 }
 
 /**
@@ -70,25 +69,20 @@ export function PriceChart({ points }: { points: PricePoint[] }) {
   useEffect(() => {
     const container = containerRef.current;
     if (!container) return;
-    const scheme = window.matchMedia(darkScheme);
+    // Chosen when the chart is made, so the page stays readable in either scheme. Following a
+    // change of scheme while the page is open belongs to the themes in #8.
+    const dark = window.matchMedia(darkScheme).matches;
     // The licence asks for a link to TradingView. Ours sits under the chart, where it
     // covers no prices and a screen reader finds it, so the logo is off in `themeOptions`.
     const chart = createChart(container, {
-      ...themeOptions(scheme.matches),
+      ...themeOptions(dark),
       autoSize: true,
       localization: { timeFormatter: (time: Time) => crosshairFormat.format(toDate(time)) },
       timeScale: { timeVisible: true, tickMarkFormatter: tickMarkLabel },
     });
-    const series = chart.addSeries(AreaSeries, seriesOptions(scheme.matches));
     chartRef.current = chart;
-    seriesRef.current = series;
-    const followScheme = () => {
-      chart.applyOptions(themeOptions(scheme.matches));
-      series.applyOptions(seriesOptions(scheme.matches));
-    };
-    scheme.addEventListener('change', followScheme);
+    seriesRef.current = chart.addSeries(AreaSeries, seriesOptions(dark));
     return () => {
-      scheme.removeEventListener('change', followScheme);
       chartRef.current = null;
       seriesRef.current = null;
       chart.remove();

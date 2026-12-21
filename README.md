@@ -32,9 +32,21 @@ Prices come from a simulator: a sum of sine waves with a little noise per tick, 
 
 If the server runs on another port, start the web app with `SERVER_PORT` set to it, so that its proxy for `/api` and `/ws` follows. The browser tests do this to run next to `pnpm dev`.
 
+## API
+
+The server's REST endpoints, all under `/api`. Every response is defined by a Zod schema in `packages/contracts`, and every error has the body `{ error: { code, message } }`.
+
+| Request                                     | Answer                                                                                                                                                                                              |
+| ------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `GET /api/stocks`                           | `{ stocks }`: symbol, name and currency of each stock, without prices                                                                                                                               |
+| `GET /api/stocks/:symbol/history?period=1D` | `{ symbol, period, intervalMs, asOf, points }`: 24 hours of 5-minute price points, aligned to UTC, ending at the current price. 400 for another period or an invalid symbol, 404 for an unknown one |
+
+Live prices come over the socket at `/ws`; the messages are in `packages/contracts/src/socket.ts`.
+
 ## Known limits
 
 - Chart history ignores market sessions until [#7](https://github.com/Nesterrr/mini-trading-app/issues/7): it covers the whole period, nights and weekends included.
+- The chart takes the light or dark scheme it opens in; after the system theme changes, it follows on the next reload or stock choice, until themes arrive in [#8](https://github.com/Nesterrr/mini-trading-app/issues/8).
 - The end of the chart does not follow live prices until [#23](https://github.com/Nesterrr/mini-trading-app/issues/23), so it can differ from the price above it by the moves since the history loaded.
 
 ## Commands

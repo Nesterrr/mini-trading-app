@@ -1,13 +1,14 @@
 import {
   HistoryParamsSchema,
   HistoryQuerySchema,
+  type ApiError,
   type ErrorResponse,
   type Health,
   type HistoryResponse,
   type StocksResponse,
 } from '@mini-trading/contracts';
 import websocket from '@fastify/websocket';
-import Fastify, { type FastifyServerOptions } from 'fastify';
+import Fastify, { type FastifyReply, type FastifyServerOptions } from 'fastify';
 import { systemClock, type Clock } from './clock.ts';
 import type { MarketDataProvider } from './market-data.ts';
 import { priceSocket } from './price-socket.ts';
@@ -36,17 +37,11 @@ export function buildApp({
   // The cause is logged, never sent: it may hold details the client must not see.
   app.setErrorHandler((error, request, reply) => {
     request.log.error({ err: error }, 'Request failed');
-    const body: ErrorResponse = {
-      error: { code: 'INTERNAL', message: 'Something went wrong on the server.' },
-    };
-    return reply.status(500).send(body);
+    return sendError(reply, 500, 'INTERNAL', 'Something went wrong on the server.');
   });
 
   app.setNotFoundHandler((request, reply) => {
-    const body: ErrorResponse = {
-      error: { code: 'NOT_FOUND', message: `Not found: ${request.method} ${request.url}` },
-    };
-    return reply.status(404).send(body);
+    return sendError(reply, 404, 'NOT_FOUND', `Not found: ${request.method} ${request.url}`);
   });
 
   app.get('/api/health', (): Health => ({ status: 'ok' }));
@@ -59,22 +54,22 @@ export function buildApp({
     const params = HistoryParamsSchema.safeParse(request.params);
     const query = HistoryQuerySchema.safeParse(request.query);
     if (!params.success || !query.success) {
-      const body: ErrorResponse = {
-        error: { code: 'INVALID_REQUEST', message: 'Expected a stock symbol and period=1D.' },
-      };
-      return reply.status(400).send(body);
+      return sendError(reply, 400, 'INVALID_REQUEST', 'Expected a stock symbol and period=1D.');
     }
     const { symbol } = params.data;
     const history = await provider.getHistory(symbol, query.data.period, clock.now());
     if (!history) {
-      const body: ErrorResponse = {
-        error: { code: 'UNKNOWN_SYMBOL', message: `Unknown stock: ${symbol}` },
-      };
-      return reply.status(404).send(body);
+      return sendError(reply, 404, 'UNKNOWN_SYMBOL', `Unknown stock: ${symbol}`);
     }
     const body: HistoryResponse = history;
     return body;
   });
 
   return app;
+}
+
+/** Sends the body every failed REST response has. */
+function sendError(reply: FastifyReply, status: number, code: ApiError['code'], message: string) {
+  const body: ErrorResponse = { error: { code, message } };
+  return reply.status(status).send(body);
 }

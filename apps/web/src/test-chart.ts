@@ -32,11 +32,7 @@ export function createChart(container: HTMLElement, options: Record<string, unkn
         setData(data: unknown[]) {
           series.data = [...data];
         },
-        applyOptions() {},
       };
-    },
-    applyOptions(options: Record<string, unknown>) {
-      record.options = { ...record.options, ...options };
     },
     timeScale: () => ({ fitContent() {} }),
     remove() {

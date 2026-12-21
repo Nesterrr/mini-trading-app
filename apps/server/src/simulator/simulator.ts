@@ -47,7 +47,7 @@ export function createSimulator({
       const priceFunction = prices.get(symbol);
       if (!priceFunction) return Promise.resolve(undefined);
       const { lengthMs, intervalMs } = periods[period];
-      const { price: lastPrice, time: asOf } = priceFunction.priceAt(time);
+      const { price: priceAtAsOf, time: asOf } = priceFunction.priceAt(time);
       const intervalStart = (at: number) => Math.floor(at / intervalMs) * intervalMs;
       const lastStart = intervalStart(asOf);
       const points: PricePoint[] = [];
@@ -56,7 +56,7 @@ export function createSimulator({
         // A finished interval's price is the one at its last millisecond.
         points.push({ time: start, price: priceFunction.priceAt(start + intervalMs - 1).price });
       }
-      points.push({ time: lastStart, price: lastPrice });
+      points.push({ time: lastStart, price: priceAtAsOf });
       return Promise.resolve({ symbol, period, intervalMs, asOf, points });
     },
   };
