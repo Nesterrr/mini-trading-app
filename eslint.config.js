@@ -15,7 +15,7 @@ const owners = {
   // `PriceFeed`: owns the client's socket.
   webSocket: ['apps/web/src/prices/price-feed.ts'],
   // Watchlist storage: validates what it reads and handles storage failures.
-  localStorage: [],
+  localStorage: ['apps/web/src/watchlist/watchlist-storage.ts'],
 };
 
 const tests = ['**/*.test.{ts,tsx}', '**/test-setup.ts'];

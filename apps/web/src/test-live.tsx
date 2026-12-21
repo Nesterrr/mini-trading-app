@@ -91,9 +91,11 @@ export async function renderLive({
   });
   vi.stubGlobal('fetch', fetch);
   window.history.replaceState(null, '', url);
+  // A test may render the app again, as after a reload, so it waits for the new app's socket.
+  const socketsBefore = FakeSocket.instances.length;
   render(<App />);
   await screen.findByRole('list', { name: 'All stocks' });
-  await waitFor(() => expect(FakeSocket.instances).toHaveLength(1));
+  await waitFor(() => expect(FakeSocket.instances).toHaveLength(socketsBefore + 1));
   const socket = FakeSocket.latest();
   act(() => socket.open());
   return {
@@ -109,4 +111,11 @@ export function rowOf(name: string): HTMLElement {
     .closest('li');
   if (!row) throw new Error(`No row for ${name}`);
   return row;
+}
+
+/** The price and daily change in a stock's row: the cell after the row's link. */
+export function priceCellOf(name: string): HTMLElement {
+  const cell = rowOf(name).querySelector<HTMLElement>(':scope > a + span');
+  if (!cell) throw new Error(`No price in the row for ${name}`);
+  return cell;
 }

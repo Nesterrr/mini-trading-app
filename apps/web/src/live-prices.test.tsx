@@ -1,11 +1,11 @@
 import { act, screen, within } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import { expect, it, vi } from 'vitest';
-import { quote, renderLive, rowOf, snapshot, time, update } from './test-live.tsx';
+import { priceCellOf, quote, renderLive, snapshot, time, update } from './test-live.tsx';
 import { FakeSocket } from './test-socket.ts';
 
 function priceOf(name: string) {
-  return rowOf(name).lastElementChild?.firstElementChild?.textContent;
+  return priceCellOf(name).firstElementChild?.textContent;
 }
 
 it('subscribes to every stock in the list over /ws', async () => {

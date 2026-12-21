@@ -1,6 +1,6 @@
 import { act, fireEvent, screen, within } from '@testing-library/react';
 import { expect, it, vi } from 'vitest';
-import { quote, renderLive, rowOf, snapshot, time, update } from './test-live.tsx';
+import { priceCellOf, quote, renderLive, rowOf, snapshot, time, update } from './test-live.tsx';
 /** The daily change in a stock's row, as the user sees it, arrow included. */
 function changeOf(name: string) {
   return within(rowOf(name)).getByText(/%$/).textContent;
@@ -37,7 +37,7 @@ it('shows a change that rounds to zero as flat, with no sign or arrow', async ()
  * reads the attribute the fading background is drawn from.
  */
 function isHighlighted(name: string) {
-  return rowOf(name).lastElementChild?.hasAttribute('data-highlighted');
+  return priceCellOf(name).hasAttribute('data-highlighted');
 }
 
 it('highlights a price that an update changes, for about 600 ms', async () => {

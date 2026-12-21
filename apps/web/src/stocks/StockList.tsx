@@ -1,11 +1,9 @@
 import { useId, useMemo, useRef, useState } from 'react';
 import { usePriceSubscription } from '../prices/price-feed-context.ts';
 import { filterStocks, normaliseSearch, resultsMessage } from './search.ts';
-import { PriceCell } from './PriceCell.tsx';
-import { useSelectedPeriod } from '../chart/selected-period.ts';
-import { RowLink } from './RowLink.tsx';
 import { buttonClass } from './button.ts';
 import { skeletonClass } from './skeleton.ts';
+import { StockRow } from './StockRow.tsx';
 import { useSelectedSymbol } from './selected-stock.ts';
 import { useStocks } from './use-stocks.ts';
 
@@ -14,7 +12,6 @@ const skeletonRows = 8;
 export function StockList() {
   const stocks = useStocks();
   const selectedSymbol = useSelectedSymbol();
-  const period = useSelectedPeriod();
   const [searchText, setSearchText] = useState('');
   const searchId = useId();
   const searchBox = useRef<HTMLInputElement>(null);
@@ -89,36 +86,9 @@ export function StockList() {
           aria-label="All stocks"
           className="flex flex-col"
         >
-          {shown.map((stock) => {
-            const selected = stock.symbol === selectedSymbol;
-            return (
-              <li
-                key={stock.symbol}
-                // The focus ring goes round the whole row, which the link covers.
-                className={`relative flex items-center justify-between gap-3 border-b border-l-4 border-b-slate-200 py-2 pr-1 pl-2 has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-blue-600 dark:border-b-slate-800 ${
-                  selected
-                    ? 'border-l-blue-600 bg-blue-50 dark:border-l-blue-400 dark:bg-blue-950'
-                    : 'border-l-transparent hover:bg-slate-50 dark:hover:bg-slate-900'
-                }`}
-              >
-                {/* The link's area covers the whole row; its name is only the stock's name and
-                  ticker, so it does not change with every price. */}
-                <RowLink
-                  to="/"
-                  // The period belongs to the page, so another stock keeps it.
-                  search={{ symbol: stock.symbol, period }}
-                  selected={selected}
-                  className="flex min-w-0 flex-col outline-none after:absolute after:inset-0"
-                >
-                  <span className="truncate">{stock.name}</span>
-                  <span className="font-mono text-sm text-slate-600 dark:text-slate-400">
-                    {stock.symbol}
-                  </span>
-                </RowLink>
-                <PriceCell symbol={stock.symbol} currency={stock.currency} />
-              </li>
-            );
-          })}
+          {shown.map((stock) => (
+            <StockRow key={stock.symbol} stock={stock} selected={stock.symbol === selectedSymbol} />
+          ))}
         </ul>
       )}
     </section>

@@ -18,7 +18,9 @@ beforeEach(() => {
 afterEach(() => {
   cleanup();
   vi.unstubAllGlobals();
+  vi.restoreAllMocks();
   vi.useRealTimers();
-  // jsdom keeps one page address for a whole test file.
+  // jsdom keeps one page address and one storage for a whole test file.
   window.history.replaceState(null, '', '/');
+  localStorage.clear();
 });
