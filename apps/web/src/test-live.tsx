@@ -32,9 +32,10 @@ export function update(...quotes: Quote[]): ServerMessage {
 
 /**
  * Renders the app with the stock list loaded and the socket open. With `fakeTimers`, the
- * clock is faked before the app starts, so waits that begin on start can be advanced.
+ * clock is faked before the app starts, so waits that begin on start can be advanced. `url`
+ * is the page address the app starts at, as after a reload or a shared link.
  */
-export async function renderLive({ fakeTimers = false } = {}) {
+export async function renderLive({ fakeTimers = false, url = '/' } = {}) {
   // `shouldAdvanceTime` keeps Testing Library's own waits working on the fake clock.
   if (fakeTimers) vi.useFakeTimers({ shouldAdvanceTime: true });
   const body: StocksResponse = { stocks };
@@ -42,6 +43,7 @@ export async function renderLive({ fakeTimers = false } = {}) {
     'fetch',
     vi.fn(() => Promise.resolve(Response.json(body))),
   );
+  window.history.replaceState(null, '', url);
   render(<App />);
   await screen.findByRole('list', { name: 'All stocks' });
   await waitFor(() => expect(FakeSocket.instances).toHaveLength(1));

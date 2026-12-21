@@ -1,4 +1,5 @@
 import type { Quote } from '@mini-trading/contracts';
+import { formatPrice } from './format.ts';
 
 export type Direction = 'rising' | 'falling' | 'flat';
 
@@ -35,8 +36,16 @@ const percentFormat = new Intl.NumberFormat('en-US', {
   maximumFractionDigits: 2,
 });
 
+function signOf(direction: Direction): string {
+  return direction === 'rising' ? '+' : direction === 'falling' ? '−' : '';
+}
+
 /** "+1.23%", "−1.23%" with a true minus sign, or "0.00%". */
 export function formatPercentChange({ percent, direction }: DailyChange): string {
-  const sign = direction === 'rising' ? '+' : direction === 'falling' ? '−' : '';
-  return `${sign}${percentFormat.format(Math.abs(percent))}%`;
+  return `${signOf(direction)}${percentFormat.format(Math.abs(percent))}%`;
+}
+
+/** "+$1.23", "−$1.23" with a true minus sign, or "$0.00", in the stock's currency. */
+export function formatAmountChange({ amount, direction }: DailyChange, currency: string): string {
+  return `${signOf(direction)}${formatPrice(Math.abs(amount), currency)}`;
 }

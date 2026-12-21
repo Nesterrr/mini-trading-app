@@ -20,7 +20,7 @@ it('shows each stock’s daily change in percent, with sign and arrow', async ()
   expect(changeOf('Apple Inc.')).toBe('▲ +1.23%');
   expect(changeOf('Microsoft Corporation')).toBe('▼ −1.23%');
   expect(changeOf('Berkshire Hathaway Inc.')).toBe('0.00%');
-  expect(screen.getByText('▲')).toHaveAttribute('aria-hidden', 'true');
+  expect(within(rowOf('Apple Inc.')).getByText('▲')).toHaveAttribute('aria-hidden', 'true');
 });
 
 it('shows a change that rounds to zero as flat, with no sign or arrow', async () => {

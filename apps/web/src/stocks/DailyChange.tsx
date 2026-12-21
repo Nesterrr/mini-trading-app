@@ -1,4 +1,9 @@
-import { dailyChange, formatPercentChange, type Direction } from '../prices/daily-change.ts';
+import {
+  dailyChange,
+  formatAmountChange,
+  formatPercentChange,
+  type Direction,
+} from '../prices/daily-change.ts';
 import { useAppSelector } from '../store.ts';
 import { skeletonClass } from './skeleton.ts';
 
@@ -11,8 +16,17 @@ const colours: Record<Direction, string> = {
   flat: '',
 };
 
-/** A stock's daily change in percent. Not a live region, like the price. */
-export function DailyChange({ symbol }: { symbol: string }) {
+/**
+ * A stock's daily change in percent or, with `currency`, as an amount in it and a percent.
+ * Not a live region, like the price.
+ */
+export function DailyChange({
+  symbol,
+  currency,
+}: {
+  symbol: string;
+  currency?: string | undefined;
+}) {
   const quote = useAppSelector((state) => state.quotes.bySymbol[symbol]);
   // An unavailable price shows one dash, under the price's own label; a second would be noise.
   const unavailable = useAppSelector((state) => state.quotes.unavailable[symbol] === true);
@@ -27,7 +41,9 @@ export function DailyChange({ symbol }: { symbol: string }) {
     <span className={`text-sm tabular-nums ${colours[change.direction]}`}>
       {arrow && <span aria-hidden="true">{arrow}</span>}
       {arrow && ' '}
-      {formatPercentChange(change)}
+      {currency === undefined
+        ? formatPercentChange(change)
+        : `${formatAmountChange(change, currency)} (${formatPercentChange(change)})`}
     </span>
   );
 }

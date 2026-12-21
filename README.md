@@ -2,7 +2,7 @@
 
 A small trading app: live stock prices, historical charts and a watchlist. Prices are simulated.
 
-> **Status:** early development. The stock list with search works; prices, the detail and the watchlist are not built yet.
+> **Status:** early development. The stock list with search and live prices works, and choosing a stock shows it in the stock detail; the chart and the watchlist are not built yet.
 
 ## Run it
 
