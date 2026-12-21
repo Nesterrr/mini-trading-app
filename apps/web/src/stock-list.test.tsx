@@ -28,7 +28,7 @@ function stockList() {
   return screen.getByRole('list', { name: 'All stocks' });
 }
 
-it('shows placeholders, then every stock with its name and ticker', async () => {
+it('shows skeletons, then every stock with its name and ticker', async () => {
   const fetch = fakeFetch(ok);
 
   render(<App />);

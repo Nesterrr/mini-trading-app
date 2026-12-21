@@ -213,9 +213,9 @@ Prices are numbers, times are UTC in milliseconds, and the client calculates the
 
 ### Before the first price: a skeleton, then a dash
 
-The first load shows a skeleton. If there is still no price 5 s after the app first asked for a stock, its price is unavailable: the app shows "—", and the connection status in the header (from #6) says why. A known price is never replaced by a skeleton.
+The first load shows a skeleton. If there is still no price 5 s after the app first asked for a stock, its price is unavailable: the app shows "—", and the connection status in the header (from #6) says why. Before this, the entry read as if the status sat next to the dash; it is the one header indicator, so that a row stays one price wide and the status is not repeated in every row. A known price is never replaced by a skeleton.
 
-The 5 s run per stock, not per row, so a row shown again after a search keeps its dash instead of starting a new skeleton.
+The 5 s run per stock, not per row, so a row shown again after a search keeps its dash instead of starting a new skeleton. Before this, the entry did not say when the 5 s start; slice 3c (#11) chose per stock, so the detail and the watchlist in later slices get the same dash as the list.
 
 **Why:** A zero or an empty cell could be read as a real value.
 
