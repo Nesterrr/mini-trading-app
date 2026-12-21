@@ -2,6 +2,7 @@
 // and the socket open, plus typed messages for the test to play the server.
 import type {
   HistoryResponse,
+  Period,
   PricePoint,
   Quote,
   ServerMessage,
@@ -39,18 +40,25 @@ export function update(...quotes: Quote[]): ServerMessage {
 
 const fiveMinutes = 5 * 60_000;
 
-/** A 1D history whose points start at `time` minus one interval per point and end at `time`. */
-export function history(symbol: string, prices: number[], asOf = time): HistoryResponse {
-  const first = asOf - (prices.length - 1) * fiveMinutes;
+/**
+ * A history whose points start at `asOf` minus one interval per point and end at `asOf`. 1D
+ * with 5-minute intervals unless told otherwise.
+ */
+export function history(
+  symbol: string,
+  prices: number[],
+  { asOf = time, period = '1D', intervalMs = fiveMinutes }: Partial<HistoryResponse> = {},
+): HistoryResponse {
+  const first = asOf - (prices.length - 1) * intervalMs;
   const points: PricePoint[] = prices.map((price, index) => ({
-    time: first + index * fiveMinutes,
+    time: first + index * intervalMs,
     price,
   }));
-  return { symbol, period: '1D', intervalMs: fiveMinutes, asOf, points };
+  return { symbol, period, intervalMs, asOf, points };
 }
 
-/** The server's answer to a history request for `symbol`. */
-export type HistoryResponder = (symbol: string) => Promise<Response>;
+/** The server's answer to a history request for `symbol` over `period`. */
+export type HistoryResponder = (symbol: string, period: Period) => Promise<Response>;
 
 const someHistory: HistoryResponder = (symbol) =>
   Promise.resolve(Response.json(history(symbol, [100, 101])));
@@ -70,8 +78,10 @@ export async function renderLive({
   const body: StocksResponse = { stocks };
   // The app always asks for a path as a string.
   const fetch = vi.fn((path: string) => {
-    const historyOf = /^\/api\/stocks\/([^/]+)\/history\?period=1D$/.exec(path)?.[1];
-    if (historyOf) return respondToHistory(decodeURIComponent(historyOf));
+    const historyOf = /^\/api\/stocks\/([^/]+)\/history\?period=(\w+)$/.exec(path);
+    if (historyOf?.[1] && historyOf[2]) {
+      return respondToHistory(decodeURIComponent(historyOf[1]), historyOf[2] as Period);
+    }
     if (path === '/api/stocks') return Promise.resolve(Response.json(body));
     return Promise.reject(new Error(`Unexpected request: ${path}`));
   });

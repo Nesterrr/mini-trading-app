@@ -2,7 +2,7 @@
 
 A small trading app: live stock prices, historical charts and a watchlist. Prices are simulated.
 
-> **Status:** early development. The stock list with search and live prices works, and choosing a stock shows it in the stock detail with a 1D chart; the other chart periods and the watchlist are not built yet.
+> **Status:** early development. The stock list with search and live prices works, and choosing a stock shows it in the stock detail with a chart over six periods; the live end of the chart and the watchlist are not built yet.
 
 ## Run it
 
@@ -36,10 +36,10 @@ If the server runs on another port, start the web app with `SERVER_PORT` set to 
 
 The server's REST endpoints, all under `/api`. Every response is defined by a Zod schema in `packages/contracts`, and every error has the body `{ error: { code, message } }`.
 
-| Request                                     | Answer                                                                                                                                                                                              |
-| ------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `GET /api/stocks`                           | `{ stocks }`: symbol, name and currency of each stock, without prices                                                                                                                               |
-| `GET /api/stocks/:symbol/history?period=1D` | `{ symbol, period, intervalMs, asOf, points }`: 24 hours of 5-minute price points, aligned to UTC, ending at the current price. 400 for another period or an invalid symbol, 404 for an unknown one |
+| Request                                   | Answer                                                                                                                                                                                                                                                                                          |
+| ----------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `GET /api/stocks`                         | `{ stocks }`: symbol, name and currency of each stock, without prices                                                                                                                                                                                                                           |
+| `GET /api/stocks/:symbol/history?period=` | `{ symbol, period, intervalMs, asOf, points }`: price points over `1D`, `1W`, `1M`, `3M`, `1Y` or `5Y` (5 minutes, 30 minutes, 2 hours, 6 hours, 1 day or 1 week from Monday), aligned to UTC, ending at the current price. 400 for another period or an invalid symbol, 404 for an unknown one |
 
 Live prices come over the socket at `/ws`; the messages are in `packages/contracts/src/socket.ts`.
 

@@ -52,6 +52,51 @@ it('returns 24 hours of 5-minute points that end at now', async () => {
   });
 });
 
+const hour = 60 * minute;
+const day = 24 * hour;
+
+it.each([
+  // Now is Monday 2 March 2026, 14:32:10.300. Each period runs from the interval that holds
+  // now minus its length to the interval that holds now.
+  ['1W', 30 * minute, 337, Date.UTC(2026, 1, 23, 14, 30), Date.UTC(2026, 2, 2, 14, 30)],
+  ['1M', 2 * hour, 361, Date.UTC(2026, 0, 31, 14), Date.UTC(2026, 2, 2, 14)],
+  ['3M', 6 * hour, 361, Date.UTC(2025, 11, 2, 12), Date.UTC(2026, 2, 2, 12)],
+  ['1Y', day, 366, Date.UTC(2025, 2, 2), Date.UTC(2026, 2, 2)],
+  // Weeks start on Monday: 1 March 2021 and 2 March 2026 are both Mondays.
+  ['5Y', 7 * day, 262, Date.UTC(2021, 2, 1), Date.UTC(2026, 2, 2)],
+])('returns %s as points %d ms apart', async (period, intervalMs, count, first, last) => {
+  await using app = testApp(new TestClock(Date.UTC(2026, 2, 2, 14, 32, 10, 300)));
+
+  const response = await app.inject(`/api/stocks/AAPL/history?period=${period}`);
+
+  expect(response.statusCode).toBe(200);
+  const history = HistoryResponseSchema.parse(response.json());
+  expect(history).toMatchObject({ symbol: 'AAPL', period, intervalMs });
+  const times = history.points.map((point) => point.time);
+  expect(times).toHaveLength(count);
+  expect(times[0]).toBe(first);
+  expect(times.at(-1)).toBe(last);
+  times.forEach((time, index) => {
+    expect(time).toBe(first + index * intervalMs);
+  });
+});
+
+it('gives two periods the same price for points that end at the same moment', async () => {
+  await using app = testApp(new TestClock(Date.UTC(2026, 2, 2, 14, 32, 10, 300)));
+
+  const pointAt = async (period: string, time: number) => {
+    const response = await app.inject(`/api/stocks/AAPL/history?period=${period}`);
+    const history = HistoryResponseSchema.parse(response.json());
+    return history.points.find((point) => point.time === time);
+  };
+  // Both end at 12:30: 1W's interval from 12:00, and 1D's from 12:25.
+  const weekly = await pointAt('1W', Date.UTC(2026, 2, 2, 12));
+  const daily = await pointAt('1D', Date.UTC(2026, 2, 2, 12, 25));
+
+  expect(weekly?.price).toBeDefined();
+  expect(weekly?.price).toBe(daily?.price);
+});
+
 it('ends at the live price', async () => {
   const clock = new TestClock(Date.UTC(2026, 2, 2, 14, 32, 10, 300));
   await using app = testApp(clock);
@@ -89,7 +134,7 @@ it('answers an unknown stock with UNKNOWN_SYMBOL', async () => {
 
 it.each([
   ['no period', '/api/stocks/AAPL/history'],
-  ['a period this slice does not serve', '/api/stocks/AAPL/history?period=1W'],
+  ['an unknown period', '/api/stocks/AAPL/history?period=2D'],
   ['a lowercase period', '/api/stocks/AAPL/history?period=1d'],
   ['a symbol outside the format', '/api/stocks/aapl/history?period=1D'],
 ])('answers %s with INVALID_REQUEST', async (_case, url) => {

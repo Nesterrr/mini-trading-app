@@ -9,11 +9,21 @@ export interface SimulatorSettings extends PriceFunctionSettings {
 }
 
 const minute = 60_000;
-const day = 24 * 60 * minute;
+const hour = 60 * minute;
+const day = 24 * hour;
+const week = 7 * day;
 
-/** Each period's length and interval. Intervals are aligned to UTC. */
-const periods: Record<Period, { lengthMs: number; intervalMs: number }> = {
-  '1D': { lengthMs: day, intervalMs: 5 * minute },
+/**
+ * Each period's length and interval. Intervals are aligned to UTC, counted from `originMs`:
+ * the epoch, or for weeks the first Monday after it, because 1 January 1970 was a Thursday.
+ */
+const periods: Record<Period, { lengthMs: number; intervalMs: number; originMs: number }> = {
+  '1D': { lengthMs: day, intervalMs: 5 * minute, originMs: 0 },
+  '1W': { lengthMs: 7 * day, intervalMs: 30 * minute, originMs: 0 },
+  '1M': { lengthMs: 30 * day, intervalMs: 2 * hour, originMs: 0 },
+  '3M': { lengthMs: 90 * day, intervalMs: 6 * hour, originMs: 0 },
+  '1Y': { lengthMs: 365 * day, intervalMs: day, originMs: 0 },
+  '5Y': { lengthMs: 1825 * day, intervalMs: week, originMs: 4 * day },
 };
 
 // Market hours arrive in #7; until then the market never closes.
@@ -46,9 +56,10 @@ export function createSimulator({
     getHistory(symbol, period, time) {
       const priceFunction = prices.get(symbol);
       if (!priceFunction) return Promise.resolve(undefined);
-      const { lengthMs, intervalMs } = periods[period];
+      const { lengthMs, intervalMs, originMs } = periods[period];
       const { price: priceAtAsOf, time: asOf } = priceFunction.priceAt(time);
-      const intervalStart = (at: number) => Math.floor(at / intervalMs) * intervalMs;
+      const intervalStart = (at: number) =>
+        Math.floor((at - originMs) / intervalMs) * intervalMs + originMs;
       const lastStart = intervalStart(asOf);
       const points: PricePoint[] = [];
       // From the interval that holds `asOf - lengthMs`, so the whole period is covered.

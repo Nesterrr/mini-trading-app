@@ -38,6 +38,10 @@ _Avoid_: chart data, candles
 The stretch of time a chart covers: 1D, 1W, 1M, 3M, 1Y or 5Y.
 _Avoid_: range, timeframe
 
+**Period switcher**:
+The control in the stock detail that chooses the chart's period.
+_Avoid_: range selector, timeframe tabs
+
 **Interval**:
 The stretch of time that one price point stands for. Each period has a fixed interval.
 _Avoid_: bucket, resolution, granularity

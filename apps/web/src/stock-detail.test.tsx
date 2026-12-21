@@ -34,13 +34,13 @@ it('shows the stock chosen from the list in the stock detail and the URL', async
   expect(
     within(stockDetail()).getByRole('heading', { name: 'Microsoft Corporation' }),
   ).toBeInTheDocument();
-  expect(window.location.search).toBe('?symbol=MSFT');
+  expect(window.location.search).toBe('?symbol=MSFT&period=1D');
 });
 
 it('links each row to its stock as a plain query string', async () => {
   await renderLive();
 
-  expect(linkOf('Berkshire Hathaway Inc.')).toHaveAttribute('href', '/?symbol=BRK.B');
+  expect(linkOf('Berkshire Hathaway Inc.')).toHaveAttribute('href', '/?symbol=BRK.B&period=1D');
 });
 
 it('marks only the selected row as current', async () => {
@@ -82,7 +82,7 @@ it('moves between chosen stocks with Back and Forward', async () => {
   expect(
     await within(stockDetail()).findByRole('heading', { name: 'Berkshire Hathaway Inc.' }),
   ).toBeInTheDocument();
-  expect(window.location.search).toBe('?symbol=BRK.B');
+  expect(window.location.search).toBe('?symbol=BRK.B&period=1D');
 });
 
 it('shows the first stock in the list on a first visit, without writing it to the URL', async () => {
