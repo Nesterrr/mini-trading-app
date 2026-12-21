@@ -17,15 +17,18 @@ const colours: Record<Direction, string> = {
 };
 
 /**
- * A stock's daily change in percent or, with `currency`, as an amount in it and a percent.
+ * A stock's daily change in percent or, with `withAmount`, as an amount in its currency and
+ * a percent.
  * Not a live region, like the price.
  */
 export function DailyChange({
   symbol,
   currency,
+  withAmount = false,
 }: {
   symbol: string;
-  currency?: string | undefined;
+  currency: string;
+  withAmount?: boolean;
 }) {
   const quote = useAppSelector((state) => state.quotes.bySymbol[symbol]);
   // An unavailable price shows one dash, under the price's own label; a second would be noise.
@@ -41,9 +44,9 @@ export function DailyChange({
     <span className={`text-sm tabular-nums ${colours[change.direction]}`}>
       {arrow && <span aria-hidden="true">{arrow}</span>}
       {arrow && ' '}
-      {currency === undefined
-        ? formatPercentChange(change)
-        : `${formatAmountChange(change, currency)} (${formatPercentChange(change)})`}
+      {withAmount
+        ? `${formatAmountChange(change, currency)} (${formatPercentChange(change)})`
+        : formatPercentChange(change)}
     </span>
   );
 }

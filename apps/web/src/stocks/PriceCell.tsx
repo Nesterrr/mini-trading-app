@@ -13,13 +13,13 @@ const minHighlightGapMs = 1000;
 export function PriceCell({
   symbol,
   currency,
-  size = 'row',
+  variant = 'row',
   changeLabel,
 }: {
   symbol: string;
   currency: string;
   /** A row in the list shows the change in percent; the stock detail adds the amount. */
-  size?: 'row' | 'detail';
+  variant?: 'row' | 'detail';
   /** Said after the daily change, such as "24h". */
   changeLabel?: string;
 }) {
@@ -47,11 +47,11 @@ export function PriceCell({
   return (
     <span
       data-highlighted={highlighted || undefined}
-      className={`flex flex-col rounded px-1 ${size === 'row' ? 'items-end' : '-mx-1 items-start self-start text-3xl'} [--price-highlight:var(--color-amber-100)] data-highlighted:animate-price-highlight dark:[--price-highlight:color-mix(in_oklab,var(--color-amber-900)_40%,transparent)]`}
+      className={`flex flex-col rounded px-1 ${variant === 'row' ? 'items-end' : '-mx-1 items-start self-start text-3xl'} [--price-highlight:var(--color-amber-100)] data-highlighted:animate-price-highlight dark:[--price-highlight:color-mix(in_oklab,var(--color-amber-900)_40%,transparent)]`}
     >
       <StockPrice symbol={symbol} currency={currency} />
       <span className="flex items-baseline gap-2">
-        <DailyChange symbol={symbol} currency={size === 'detail' ? currency : undefined} />
+        <DailyChange symbol={symbol} currency={currency} withAmount={variant === 'detail'} />
         {changeLabel && (
           <span className="text-sm text-slate-600 dark:text-slate-400">{changeLabel}</span>
         )}
