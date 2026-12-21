@@ -114,6 +114,10 @@ _Avoid_: freeze, stop
 The stock whose detail and chart are shown. It is part of the page address.
 _Avoid_: active stock, current stock
 
+**Stock detail**:
+The panel that shows the selected stock: its name, symbol, price, daily change and chart.
+_Avoid_: details page, info panel, card
+
 **Watchlist**:
 The stocks the user has starred, in the order they were added, kept in this browser.
 _Avoid_: favourites, portfolio
