@@ -22,6 +22,11 @@ function fakeFetch(...responses: ((url: unknown, init?: RequestInit) => Promise<
   return fetch;
 }
 
+/** How many times the app asked for the stock list; the chart's requests are not counted. */
+function listRequests(fetch: ReturnType<typeof fakeFetch>) {
+  return fetch.mock.calls.filter(([url]) => url === '/api/stocks').length;
+}
+
 const ok = () => Promise.resolve(stocksResponse());
 
 function stockList() {
@@ -114,7 +119,7 @@ it('retries a server error twice, then offers Retry', async () => {
   await vi.advanceTimersByTimeAsync(10_000);
 
   expect(await screen.findByRole('alert')).toHaveTextContent("Couldn't load the stocks.");
-  expect(fetch).toHaveBeenCalledTimes(3);
+  expect(listRequests(fetch)).toBe(3);
 
   await user.click(screen.getByRole('button', { name: 'Retry' }));
 
@@ -122,7 +127,7 @@ it('retries a server error twice, then offers Retry', async () => {
   expect(screen.queryByRole('alert')).not.toBeInTheDocument();
   retried.resolve(stocksResponse());
   expect(await shownSymbols()).toEqual(['AAPL', 'MSFT', 'BRK.B']);
-  expect(fetch).toHaveBeenCalledTimes(4);
+  expect(listRequests(fetch)).toBe(4);
 });
 
 it('does not retry a client error', async () => {
@@ -137,7 +142,7 @@ it('does not retry a client error', async () => {
   await vi.advanceTimersByTimeAsync(10_000);
 
   expect(await screen.findByRole('alert')).toHaveTextContent("Couldn't load the stocks.");
-  expect(fetch).toHaveBeenCalledTimes(1);
+  expect(listRequests(fetch)).toBe(1);
 });
 
 it('treats a body that breaks the contract as a failure', async () => {
@@ -149,7 +154,7 @@ it('treats a body that breaks the contract as a failure', async () => {
   await vi.advanceTimersByTimeAsync(10_000);
 
   expect(await screen.findByRole('alert')).toBeInTheDocument();
-  expect(fetch).toHaveBeenCalledTimes(3);
+  expect(listRequests(fetch)).toBe(3);
 });
 
 it('retries after a network error', async () => {
@@ -175,11 +180,11 @@ it('gives up on a request after 10 seconds and tries again', async () => {
   render(<App />);
 
   await vi.advanceTimersByTimeAsync(9_999);
-  expect(fetch).toHaveBeenCalledTimes(1);
+  expect(listRequests(fetch)).toBe(1);
   expect(screen.getByText('Loading stocks…')).toBeInTheDocument();
 
   await vi.advanceTimersByTimeAsync(2_000);
 
   expect(await shownSymbols()).toEqual(['AAPL', 'MSFT', 'BRK.B']);
-  expect(fetch).toHaveBeenCalledTimes(2);
+  expect(listRequests(fetch)).toBe(2);
 });

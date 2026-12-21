@@ -4,7 +4,7 @@ import { SymbolSchema } from './stock.ts';
 /** UTC epoch milliseconds. */
 export const TimeSchema = z.int().nonnegative();
 
-const PriceSchema = z.number().positive();
+export const PriceSchema = z.number().positive();
 
 /** A stock's price at one moment, with the price its daily change is measured from. */
 export const QuoteSchema = z.object({

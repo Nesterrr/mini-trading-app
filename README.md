@@ -2,7 +2,7 @@
 
 A small trading app: live stock prices, historical charts and a watchlist. Prices are simulated.
 
-> **Status:** early development. The stock list with search and live prices works, and choosing a stock shows it in the stock detail; the chart and the watchlist are not built yet.
+> **Status:** early development. The stock list with search and live prices works, and choosing a stock shows it in the stock detail with a 1D chart; the other chart periods and the watchlist are not built yet.
 
 ## Run it
 
@@ -31,6 +31,11 @@ Environment variables, all optional. An invalid value stops the server with a me
 Prices come from a simulator: a sum of sine waves with a little noise per tick, calculated from the seed, the symbol and the time, so nothing is stored and a restart gives the same prices. The movement is periodic and does not look like a real market.
 
 If the server runs on another port, start the web app with `SERVER_PORT` set to it, so that its proxy for `/api` and `/ws` follows. The browser tests do this to run next to `pnpm dev`.
+
+## Known limits
+
+- Chart history ignores market sessions until [#7](https://github.com/Nesterrr/mini-trading-app/issues/7): it covers the whole period, nights and weekends included.
+- The end of the chart does not follow live prices until [#23](https://github.com/Nesterrr/mini-trading-app/issues/23), so it can differ from the price above it by the moves since the history loaded.
 
 ## Commands
 
@@ -70,7 +75,7 @@ React components                                Fastify app
 packages/contracts: Zod schemas for everything that crosses the network
 ```
 
-The diagram shows the target design. The socket, `PriceFeed` and the Redux store arrive with live prices in [#3](https://github.com/Nesterrr/mini-trading-app/issues/3), and `PriceChart` with the stock detail in [#4](https://github.com/Nesterrr/mini-trading-app/issues/4).
+The diagram shows the target design. Parts of it arrive with later slices of [docs/plan.md](docs/plan.md), such as the watchlist in the store.
 
 | Module               | Where                             | Responsibility                                                                                                      |
 | -------------------- | --------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
@@ -79,9 +84,9 @@ The diagram shows the target design. The socket, `PriceFeed` and the Redux store
 | Market data provider | `apps/server/src/market-data.ts`  | The interface for stocks, quotes and history. The simulator implements it; a real provider can replace it           |
 | Simulator            | `apps/server/src/simulator`       | Calculates every price from seed, symbol and time, so nothing is stored and a restart gives the same prices         |
 | REST queries         | `apps/web/src/api`, feature hooks | TanStack Query: the stock list and history                                                                          |
-| `PriceFeed`          | planned                           | A plain class that owns the client's socket, reconnection and subscriptions, and dispatches each batch to the store |
-| Client store         | planned                           | Redux: quotes, connection and market status, pause, watchlist                                                       |
-| `PriceChart`         | planned                           | The only component that knows about Lightweight Charts                                                              |
+| `PriceFeed`          | `apps/web/src/prices`             | A plain class that owns the client's socket, reconnection and subscriptions, and dispatches each batch to the store |
+| Client store         | `apps/web/src/store.ts`           | Redux: quotes, connection and market status, pause, watchlist                                                       |
+| `PriceChart`         | `apps/web/src/chart`              | The only component that knows about Lightweight Charts                                                              |
 
 ### Rules
 

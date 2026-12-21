@@ -1,4 +1,5 @@
 import { useId } from 'react';
+import { StockChart } from '../chart/StockChart.tsx';
 import { usePriceSubscription } from '../prices/price-feed-context.ts';
 import { PriceCell } from './PriceCell.tsx';
 import { skeletonClass } from './skeleton.ts';
@@ -51,6 +52,7 @@ export function StockDetail() {
             variant="detail"
             changeLabel="24h"
           />
+          <StockChart key={`chart-${stock.symbol}`} symbol={stock.symbol} />
         </>
       )}
     </section>
