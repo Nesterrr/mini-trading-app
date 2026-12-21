@@ -10,7 +10,7 @@ test('a price in the list updates', async ({ page }) => {
   const firstRow = page.getByRole('list', { name: 'All stocks' }).getByRole('listitem').first();
   const price = firstRow.getByText(formattedPrice);
   await expect(price).toBeVisible();
-  const firstPrice = await price.textContent();
+  const initialPrice = await price.textContent();
 
-  await expect.poll(() => price.textContent(), { timeout: 10_000 }).not.toBe(firstPrice);
+  await expect.poll(() => price.textContent(), { timeout: 10_000 }).not.toBe(initialPrice);
 });

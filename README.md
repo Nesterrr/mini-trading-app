@@ -128,9 +128,9 @@ Tests use the app the way its user does and check what that user can see. They d
 
 - **Server:** build the app with `buildApp` and test settings, then send real requests (`app.inject`) and, from #3, real socket messages. Example: `apps/server/src/stocks.test.ts`.
 - **Web app:** render `<App />` with fake `fetch`, `WebSocket` and timers, then act and check through the page with Testing Library. Example: `apps/web/src/stock-list.test.tsx`.
-- **Browser:** one or two Playwright scenarios in `e2e/`, against the built web app and a real server. They find elements by role and accessible name, as the web-app tests do. `pnpm e2e` starts both on their own ports (3101 and 4173), so it runs next to `pnpm dev`. Run `pnpm exec playwright install chromium` once first. Example: `e2e/price-updates.spec.ts`.
+- **Browser:** one or two Playwright scenarios in `e2e/`, against the built web app and a real server. They find elements by role and accessible name, as the web-app tests do. `pnpm e2e` starts both on their own ports (3101 and 4173), so it runs next to `pnpm dev`. Run `pnpm exec playwright install chromium` once first. Example: `e2e/live-prices.spec.ts`.
 
-Fake data is typed with the contracts, so it cannot drift from the real messages. Tests control time; they never sleep.
+Fake data is typed with the contracts, so it cannot drift from the real messages. The server and web-app tests control time; they never sleep. The browser tests run in real time and wait for what the page shows, never for a fixed delay.
 
 ### Checks
 

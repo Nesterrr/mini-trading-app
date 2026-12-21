@@ -170,7 +170,7 @@ importers:
         specifier: ^10.0.1
         version: 10.0.1(eslint@10.17.0(jiti@2.7.0))
       '@playwright/test':
-        specifier: 1.66.1
+        specifier: ^1.66.1
         version: 1.66.1
       '@types/node':
         specifier: ^24.19.5
@@ -185,7 +185,7 @@ importers:
         specifier: ^10.2.0
         version: 10.2.0(eslint@10.17.0(jiti@2.7.0))
       eslint-plugin-playwright:
-        specifier: 2.12.3
+        specifier: ^2.12.3
         version: 2.12.3(eslint@10.17.0(jiti@2.7.0))
       eslint-plugin-react-hooks:
         specifier: ^7.1.1
