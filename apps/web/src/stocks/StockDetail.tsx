@@ -5,6 +5,7 @@ import { PriceCell } from './PriceCell.tsx';
 import { skeletonClass } from './skeleton.ts';
 import { useSelectedSymbol } from './selected-stock.ts';
 import { useStocks } from './use-stocks.ts';
+import { Star } from '../watchlist/Star.tsx';
 
 /** The selected stock's name, ticker and price. */
 export function StockDetail() {
@@ -37,11 +38,14 @@ export function StockDetail() {
       )}
       {stock && (
         <>
-          <div className="flex flex-col">
-            <h2 id={headingId} className="text-2xl font-semibold">
-              {stock.name}
-            </h2>
-            <span className="font-mono text-slate-600 dark:text-slate-400">{stock.symbol}</span>
+          <div className="flex items-start gap-2">
+            <div className="flex flex-col">
+              <h2 id={headingId} className="text-2xl font-semibold">
+                {stock.name}
+              </h2>
+              <span className="font-mono text-slate-600 dark:text-slate-400">{stock.symbol}</span>
+            </div>
+            <Star stock={stock} />
           </div>
           {/* "24h" until market hours arrive in #7. The key gives each stock a fresh cell,
               so moves and highlights of the stock shown before are not carried over. */}

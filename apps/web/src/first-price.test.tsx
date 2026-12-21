@@ -1,7 +1,7 @@
 import { act, fireEvent, screen, within } from '@testing-library/react';
 import { expect, it, vi } from 'vitest';
 import { firstPriceWaitMs } from './prices/price-feed.ts';
-import { quote, renderLive, rowOf, snapshot, time, update } from './test-live.tsx';
+import { priceCellOf, quote, renderLive, rowOf, snapshot, time, update } from './test-live.tsx';
 
 const names = ['Apple Inc.', 'Microsoft Corporation', 'Berkshire Hathaway Inc.'];
 
@@ -47,7 +47,7 @@ it('shows a price that arrives after the dash, with its daily change and no high
   expect(within(row).getByText('$101.23')).toBeInTheDocument();
   expect(within(row).getByText(/%$/)).toHaveTextContent('▲ +1.23%');
   expect(within(row).queryByText('Price unavailable')).not.toBeInTheDocument();
-  expect(row.lastElementChild).not.toHaveAttribute('data-highlighted');
+  expect(priceCellOf('Apple Inc.')).not.toHaveAttribute('data-highlighted');
 });
 
 it('shows a first price that comes in an update after the dash, with no highlight', async () => {
@@ -59,7 +59,7 @@ it('shows a first price that comes in an update after the dash, with no highligh
   const row = rowOf('Apple Inc.');
   expect(within(row).getByText('$187.30')).toBeInTheDocument();
   expect(within(row).queryByText('Price unavailable')).not.toBeInTheDocument();
-  expect(row.lastElementChild).not.toHaveAttribute('data-highlighted');
+  expect(priceCellOf('Apple Inc.')).not.toHaveAttribute('data-highlighted');
 });
 
 it('shows no dash for stocks whose prices came within 5 s', async () => {
