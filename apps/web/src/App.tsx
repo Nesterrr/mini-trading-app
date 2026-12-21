@@ -18,11 +18,14 @@ export function App() {
       <StoreProvider store={store}>
         <PriceFeedContext value={priceFeed}>
           <div className="flex min-h-dvh flex-col bg-white lg:h-dvh text-slate-900 dark:bg-slate-950 dark:text-slate-100">
-            <header className="flex items-center gap-3 border-b border-slate-200 px-4 py-3 dark:border-slate-800">
-              <h1 className="text-xl font-semibold">Mini Trading App</h1>
-              <span className="rounded-full border border-amber-600 px-2 py-0.5 text-xs font-medium text-amber-800 dark:border-amber-400 dark:text-amber-300">
-                Simulated data
-              </span>
+            <header className="border-b border-slate-200 dark:border-slate-800">
+              {/* The same width as the page's main column, so the title lines up with the content. */}
+              <div className="mx-auto flex w-full max-w-2xl items-center gap-3 px-4 py-3 lg:max-w-6xl">
+                <h1 className="text-xl font-semibold">Mini Trading App</h1>
+                <span className="rounded-full border border-amber-600 px-2 py-0.5 text-xs font-medium text-amber-800 dark:border-amber-400 dark:text-amber-300">
+                  Simulated data
+                </span>
+              </div>
             </header>
             <RouterProvider router={router} />
           </div>

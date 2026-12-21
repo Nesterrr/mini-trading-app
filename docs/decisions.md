@@ -97,9 +97,13 @@ The server sends the market status over the socket: in the snapshot and whenever
 
 **Why:** Enough to show the design without building infrastructure nobody asked for. See open question 2.
 
-### Delivery: runs locally with one command
+### Delivery: runs locally with one command, no hosted demo
 
-This is the required minimum. A hosted demo is optional and comes last.
+`pnpm install` and `pnpm dev` start the web app and the server, with no API keys. There is no hosted demo. Before this, the demo was left optional and pending until the end; slice 9 (#9) decided against it.
+
+**Why:** A reviewer can run the app in a minute, and the server settings in the README work only on a server the reviewer starts. A host that keeps WebSockets open needs an account, a deploy pipeline and a running cost.
+
+**Trade-off:** Someone who will not clone the repository cannot see the app. Adding a demo later means hosting the server and the built web app, with the web app's `/api` and `/ws` pointed at the server.
 
 ### Client state: Redux Toolkit
 
@@ -302,7 +306,3 @@ Owning modules are listed in `owners` at the top of the config. Until a module e
 **Alternatives:** dependency-cruiser checks module boundaries in more depth, but these rules are about single libraries and browser APIs, which ESLint already covers.
 
 **Trade-off:** A genuine exception has to be written in `eslint.config.js`, not next to the code. The rules match import paths and names, not resolved files, so an unusual path could slip through. Changes to `eslint.config.js` itself are not blocked; review has to catch them.
-
-## Pending
-
-- Hosted demo: decided at the end, once the local version works

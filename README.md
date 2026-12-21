@@ -2,7 +2,9 @@
 
 A small trading app: live stock prices, historical charts and a watchlist. Prices are simulated.
 
-> **Status:** early development. The stock list with search and live prices works, and choosing a stock shows it in the stock detail with a chart over six periods; the live end of the chart and the watchlist are not built yet.
+> **Status:** handed in with slices 1–5a of [docs/plan.md](docs/plan.md) built. The stock list has search and live prices with their daily change. Choosing a stock shows it in the stock detail with a chart over six periods, kept in the URL. Starred stocks go into a watchlist panel that survives a reload. Reconnection, market hours, the phone and accessibility slice and a few smaller ones are not built; see [Known limits](#known-limits).
+>
+> How the project was built with an AI agent is in [docs/ai-workflow.md](docs/ai-workflow.md).
 
 ## Run it
 
@@ -45,9 +47,18 @@ Live prices come over the socket at `/ws`; the messages are in `packages/contrac
 
 ## Known limits
 
-- Chart history ignores market sessions until [#7](https://github.com/Nesterrr/mini-trading-app/issues/7): it covers the whole period, nights and weekends included.
-- The chart takes the light or dark scheme it opens in; after the system theme changes, it follows on the next reload or stock choice, until themes arrive in [#8](https://github.com/Nesterrr/mini-trading-app/issues/8).
-- The end of the chart does not follow live prices until [#23](https://github.com/Nesterrr/mini-trading-app/issues/23), so it can differ from the price above it by the moves since the history loaded.
+The slices below are designed in the spec ([#1](https://github.com/Nesterrr/mini-trading-app/issues/1)) and [docs/decisions.md](docs/decisions.md) but not built. Each is its own issue.
+
+- **No reconnection** ([#6](https://github.com/Nesterrr/mini-trading-app/issues/6)). If the socket closes, for example when the server restarts, prices stop changing and nothing says so; reload the page. The heartbeat, stale prices, "Retry now", offline and the connection-drop setting arrive with this slice.
+- **No market hours** ([#7](https://github.com/Nesterrr/mini-trading-app/issues/7)). The market never closes, and chart history covers the whole period, nights and weekends included.
+- **The end of the chart does not follow live prices** ([#23](https://github.com/Nesterrr/mini-trading-app/issues/23)), so it can differ from the price above it by the moves since the history loaded.
+- **A failed chart refresh shows the error in place of the old chart** ([#24](https://github.com/Nesterrr/mini-trading-app/issues/24)), rather than keeping it with a note.
+- **No favourites filter in the list of all stocks** ([#29](https://github.com/Nesterrr/mini-trading-app/issues/29)); the watchlist panel shows them instead.
+- **The watchlist does not sync between tabs, and blocked or full storage is not reported** ([#30](https://github.com/Nesterrr/mini-trading-app/issues/30)). With storage blocked, the watchlist works until the page closes.
+- **Phones and accessibility are partial** ([#8](https://github.com/Nesterrr/mini-trading-app/issues/8)). The layout is one column below 1024 px and every control has a label and a visible focus, but a tap does not scroll to the detail, there is no pause button, no text summary of the chart and no reduced-motion handling. Light and dark follow the system; the chart takes the scheme it opens in and follows a change on the next reload or stock choice.
+- **Prices are simulated** and move more than real ones, so that the screen visibly changes; `VOLATILITY` sets how much. The movement is periodic.
+- **One server process** for about 50–100 stocks, with no user accounts: the watchlist lives in one browser.
+- **No hosted demo**: the app runs locally (see "Delivery" in [docs/decisions.md](docs/decisions.md)).
 
 ## Commands
 
@@ -87,7 +98,7 @@ React components                                Fastify app
 packages/contracts: Zod schemas for everything that crosses the network
 ```
 
-The diagram shows the target design. Parts of it arrive with later slices of [docs/plan.md](docs/plan.md), such as the watchlist in the store.
+The diagram shows the target design. The heartbeat, reconnection, market status and pause arrive with later slices of [docs/plan.md](docs/plan.md); see [Known limits](#known-limits).
 
 | Module               | Where                             | Responsibility                                                                                                      |
 | -------------------- | --------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
@@ -168,8 +179,24 @@ Run `pnpm check` to run the CI checks locally. Focused, skipped and assertion-fr
 
 ### Working with an AI agent
 
-Optional. [CLAUDE.md](CLAUDE.md) holds the instructions for Claude Code, and `docs/agents/` tells its skills how this repo tracks issues and documents the domain. A Claude Code hook runs `pnpm check` at the end of every turn that changed code. None of this is needed to work on the project without an agent.
+Optional. [docs/ai-workflow.md](docs/ai-workflow.md) describes how the project was built with Claude Code. [CLAUDE.md](CLAUDE.md) holds the instructions for Claude Code, and `docs/agents/` tells its skills how this repo tracks issues and documents the domain. A Claude Code hook runs `pnpm check` at the end of every turn that changed code. None of this is needed to work on the project without an agent.
 
-## Decisions
+## Decisions and trade-offs
 
-[docs/decisions.md](docs/decisions.md) records the design with its reasons and trade-offs. Decisions made after it are ADRs in `docs/adr/`.
+The main choices, with what each costs. [docs/decisions.md](docs/decisions.md) gives the reasons and alternatives for each; decisions made after it would be ADRs in `docs/adr/`. Points the brief leaves open, each with the assumption taken, are in [docs/open-questions.md](docs/open-questions.md).
+
+| Decision                                                                              | Why                                                                                                     | Trade-off                                                             |
+| ------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------- |
+| Three features done well: list, detail with chart, watchlist                          | The brief stresses quality; a small finished app shows more than a wide partial one                     | No orders, portfolio or news                                          |
+| A real Fastify server with REST and a WebSocket, not mocks                            | The brief says "end to end"; a real socket can show real disconnects                                    | More to run and test than a mocked client                             |
+| REST for the stock list and history, the socket for live prices                       | Lists and history suit HTTP caching and retries; prices arrive without a request                        | Two transports to keep consistent                                     |
+| One socket batch about every 250 ms, latest price per stock                           | Network and rendering load stay predictable however fast prices tick                                    | Intermediate prices are dropped                                       |
+| A simulator behind `MarketDataProvider`, prices calculated from seed, symbol and time | No API keys, repeatable tests, no jump where history meets live prices, the same prices after a restart | Prices are not real; changing the seed or formula changes all history |
+| Zod schemas in `packages/contracts`, parsed by the receiver                           | One source of types, and bad data is caught at runtime                                                  | Every message pays for a parse                                        |
+| TanStack Query for REST data, Redux Toolkit for live data, the URL for the selection  | Each piece of data has one home; Redux is named in the job posting                                      | Two caches instead of RTK Query's one                                 |
+| `PriceFeed`, a plain class that owns the socket                                       | The connection is testable with a fake socket, and the store holds only data                            | One more module beside the store                                      |
+| Lightweight Charts, used only inside `PriceChart`                                     | Small, accessible, widely used, and replaceable behind one component                                    | UTC-only times, so local labels are our own                           |
+| The watchlist in `localStorage`, validated on reading                                 | Survives a reload with no accounts or database                                                          | One browser only                                                      |
+| Vertical slices, each with its own issue, test-first, reviewed on two axes            | Every slice ends with a working app, and the layers meet from the first feature                         | The first slices cost more                                            |
+| Tests at three seams from the outside: server, web app, browser                       | Most risk is where layers meet; internals can change freely                                             | A failing test says less about where the fault is                     |
+| Runs locally with one command, no hosted demo                                         | A reviewer can start it in a minute, with every setting                                                 | Nothing to see without cloning                                        |
