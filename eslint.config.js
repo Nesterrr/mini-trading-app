@@ -1,6 +1,7 @@
 import js from '@eslint/js';
 import vitest from '@vitest/eslint-plugin';
 import prettier from 'eslint-config-prettier';
+import playwright from 'eslint-plugin-playwright';
 import reactHooks from 'eslint-plugin-react-hooks';
 import { defineConfig, globalIgnores } from 'eslint/config';
 import tseslint from 'typescript-eslint';
@@ -139,6 +140,11 @@ export default defineConfig(
   {
     files: tests,
     extends: [vitest.configs.recommended],
+  },
+  // The same for the browser tests, which use Playwright instead of Vitest.
+  {
+    files: ['e2e/**/*.ts'],
+    extends: [playwright.configs['flat/recommended']],
   },
   prettier,
 );
