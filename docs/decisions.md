@@ -139,7 +139,7 @@ Seed, number of stocks, tick rate, volatility, batch interval and periodic conne
 
 - **Desktop:** stock detail with the chart on the left; a column on the right with the watchlist above the list of all stocks.
 - **Mobile:** one vertical column in the order detail, watchlist, all stocks. Tapping a stock scrolls to its detail.
-- **First visit:** the first stock in the watchlist is selected, or the first in the list if the watchlist is empty.
+- **First visit:** the first stock in the watchlist that the list holds is selected, or the first in the list if there is none. It is chosen once, when the list first loads, so starring, unstarring or a change from another tab does not move it. Starring writes the selected stock and period to the URL, as any user action does, so a reload keeps the stock the user was looking at. Before this, the entry did not say when the choice is made; slice 5a (#5) settled it.
 
 Styling uses Tailwind, with light and dark themes.
 
