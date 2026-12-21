@@ -111,7 +111,7 @@ Work is tracked in GitHub Issues. The spec for the whole app is [#1](https://git
 2. Estimate the slice's size before planning it. If it is much bigger than [#2](https://github.com/Nesterrr/mini-trading-app/issues/2) (about 900 lines), or brings up several new layers at once, split it first: new sub-issues of the spec, each blocked by the one before, and the split in [docs/plan.md](docs/plan.md). Slice 3 was split this way into #3, #10, #11 and #17; #17 was split out of #11 to keep the platform work apart from the feature.
 3. A slice issue starts short. Before writing code, add the slice's decisions, acceptance criteria and tests to it, and change the label from `needs-triage` to `ready-for-human` or `ready-for-agent`. [#2](https://github.com/Nesterrr/mini-trading-app/issues/2) shows the expected level of detail. Names in the decisions come from [GLOSSARY.md](GLOSSARY.md), as they do in code. Check each decision against the ADR rule in [docs/agents/domain.md](docs/agents/domain.md): one that is hard to reverse, surprising without context and the result of a real trade-off gets an ADR in the same pull request.
 4. Work on a branch from `main`, test-first: one failing test at a seam (see "Tests" below), then the code that makes it pass, one behaviour at a time. With Claude Code, `/mattpocock-skills:tdd` runs this loop.
-5. A change to what the user sees is looked at in the running app (`pnpm dev`) before the pull request: jsdom runs no CSS, so green tests do not show it. The screenshot goes in the template's evidence.
+5. A change to what the user sees is looked at in the running app (`pnpm dev`) before the pull request: jsdom runs no CSS, so green tests do not show it. The screenshot goes in the template's evidence. [docs/agents/browser-check.md](docs/agents/browser-check.md) shows how an agent reaches states such as a dead socket, and where its screenshots go.
 6. Open a pull request with `Closes #<n>`; the template asks for a summary, evidence and the merge danger. `main` is protected: changes reach it only through a pull request with green CI, and force pushes are blocked. The branch must also be up to date with `main`, so after another pull request lands, run `gh pr update-branch <n> --rebase` and wait for CI again. Pull requests are merged with rebase.
 7. Before merging, review the branch against `main` on two separate axes: **Standards**, whether the code follows the rules listed in [CODING_STANDARDS.md](CODING_STANDARDS.md), and **Spec**, whether it does what the issue asks, no more and no less. Behaviour that [docs/plan.md](docs/plan.md) gives to a later slice waits for that slice, even when it is small: in #3 the review removed a reconnect that belongs to #6. A pull request that needs part of a later slice says so in its summary. Fix the Spec findings in the same pull request. With Claude Code, `/mattpocock-skills:code-review` runs both axes in separate agents; type the full name, because Claude Code has a built-in `/code-review` that only looks for bugs.
 8. Notes found during the work go in comments on the issue.
@@ -130,11 +130,11 @@ Fake data is typed with the contracts, so it cannot drift from the real messages
 
 ### Checks
 
-| When                         | What runs                                  |
-| ---------------------------- | ------------------------------------------ |
-| `git commit`                 | ESLint and Prettier on the staged files    |
-| `git push`                   | Type checks and all tests                  |
-| Pull request, push to `main` | CI: lint, type checks, tests and the build |
+| When                         | What runs                                                                       |
+| ---------------------------- | ------------------------------------------------------------------------------- |
+| `git commit`                 | ESLint and Prettier on the staged files; a blank line after the message subject |
+| `git push`                   | Type checks and all tests                                                       |
+| Pull request, push to `main` | CI: lint, type checks, tests and the build                                      |
 
 Run `pnpm check` to run the CI checks locally. Focused, skipped and assertion-free tests fail the lint.
 

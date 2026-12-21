@@ -7,7 +7,7 @@ Read during review. Rules that a tool can check are already lint, type or test e
 - `CLAUDE.md`, "Rules": language, pnpm, contracts, erasable TypeScript.
 - `README.md`, "Architecture → Rules": one home for each piece of data, the receiver parses, the provider seam, dependencies passed in, single owners.
 - `README.md`, "Tests": tests go through the seams from the outside and check what the user sees.
-- `docs/decisions.md`: design decisions. Code that goes against one changes that entry in the same pull request.
+- `docs/decisions.md`: design decisions. Code that goes against one changes that entry in the same pull request, as "Recording a decision" in `docs/agents/domain.md` describes: the entry is edited in place, with a "Before this, …" sentence giving the reason.
 - `GLOSSARY.md`: domain terms. Code, tests and the UI use them, not the synonyms under _Avoid_.
 
 ## Tests through a stand-in
