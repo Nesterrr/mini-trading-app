@@ -126,6 +126,10 @@ _Avoid_: details page, info panel, card
 The stocks the user has starred, in the order they were added, kept in this browser.
 _Avoid_: favourites, portfolio
 
+**Star**:
+The button on a stock that adds it to the watchlist or, pressed again, removes it. To star a stock is to add it; to unstar it is to remove it.
+_Avoid_: favourite button, heart, pin
+
 **Favourites filter**:
 The switch that narrows the list of all stocks to those in the watchlist.
 _Avoid_: watchlist filter
