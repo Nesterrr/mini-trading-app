@@ -9,12 +9,18 @@ import {
 } from 'lightweight-charts';
 import { useEffect, useRef } from 'react';
 
-// The library works in UTC only. Labels are made here in the browser's own time zone, from
-// the unshifted timestamps, so that every time on the chart is local.
-const crosshairFormat = new Intl.DateTimeFormat(undefined, {
-  dateStyle: 'medium',
-  timeStyle: 'short',
-});
+/**
+ * How the chart labels times. The library works in UTC only, so labels are made here from the
+ * unshifted timestamps: `local` in the browser's own time zone, `utc` as UTC dates, for daily
+ * and weekly points that start at midnight UTC and would otherwise show as the day before
+ * west of Greenwich.
+ */
+export type ChartDates = 'local' | 'utc';
+
+const crosshairFormats: Record<ChartDates, Intl.DateTimeFormat> = {
+  local: new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'short' }),
+  utc: new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeZone: 'UTC' }),
+};
 
 const darkScheme = '(prefers-color-scheme: dark)';
 
@@ -53,15 +59,23 @@ const tickMarkFormats: Record<TickMarkType, Intl.DateTimeFormatOptions> = {
   [TickMarkType.TimeWithSeconds]: { hour: 'numeric', minute: '2-digit', second: '2-digit' },
 };
 
-function tickMarkLabel(time: Time, type: TickMarkType, locale: string): string {
-  return toDate(time).toLocaleString(locale, tickMarkFormats[type]);
+function labelOptions(dates: ChartDates) {
+  const timeZone = dates === 'utc' ? 'UTC' : undefined;
+  return {
+    localization: { timeFormatter: (time: Time) => crosshairFormats[dates].format(toDate(time)) },
+    timeScale: {
+      timeVisible: dates === 'local',
+      tickMarkFormatter: (time: Time, type: TickMarkType, locale: string) =>
+        toDate(time).toLocaleString(locale, { ...tickMarkFormats[type], timeZone }),
+    },
+  };
 }
 
 /**
  * An area chart of price points. The only module that knows about Lightweight Charts, so the
  * library can be replaced.
  */
-export function PriceChart({ points }: { points: PricePoint[] }) {
+export function PriceChart({ points, dates }: { points: PricePoint[]; dates: ChartDates }) {
   const containerRef = useRef<HTMLDivElement>(null);
   const chartRef = useRef<IChartApi>(null);
   const seriesRef = useRef<ReturnType<IChartApi['addSeries']>>(null);
@@ -77,8 +91,6 @@ export function PriceChart({ points }: { points: PricePoint[] }) {
     const chart = createChart(container, {
       ...themeOptions(dark),
       autoSize: true,
-      localization: { timeFormatter: (time: Time) => crosshairFormat.format(toDate(time)) },
-      timeScale: { timeVisible: true, tickMarkFormatter: tickMarkLabel },
     });
     chartRef.current = chart;
     seriesRef.current = chart.addSeries(AreaSeries, seriesOptions(dark));
@@ -88,6 +100,11 @@ export function PriceChart({ points }: { points: PricePoint[] }) {
       chart.remove();
     };
   }, []);
+
+  useEffect(() => {
+    // After the chart is made, and again when another period needs other labels.
+    chartRef.current?.applyOptions(labelOptions(dates));
+  }, [dates]);
 
   useEffect(() => {
     // The library counts time in seconds; our times are milliseconds.

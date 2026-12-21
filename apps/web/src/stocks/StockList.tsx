@@ -2,6 +2,7 @@ import { useId, useMemo, useRef, useState } from 'react';
 import { usePriceSubscription } from '../prices/price-feed-context.ts';
 import { filterStocks, normaliseSearch, resultsMessage } from './search.ts';
 import { PriceCell } from './PriceCell.tsx';
+import { useSelectedPeriod } from '../chart/selected-period.ts';
 import { RowLink } from './RowLink.tsx';
 import { buttonClass } from './button.ts';
 import { skeletonClass } from './skeleton.ts';
@@ -13,6 +14,7 @@ const skeletonRows = 8;
 export function StockList() {
   const stocks = useStocks();
   const selectedSymbol = useSelectedSymbol();
+  const period = useSelectedPeriod();
   const [searchText, setSearchText] = useState('');
   const searchId = useId();
   const searchBox = useRef<HTMLInputElement>(null);
@@ -103,7 +105,8 @@ export function StockList() {
                   ticker, so it does not change with every price. */}
                 <RowLink
                   to="/"
-                  search={{ symbol: stock.symbol }}
+                  // The period belongs to the page, so another stock keeps it.
+                  search={{ symbol: stock.symbol, period }}
                   selected={selected}
                   className="flex min-w-0 flex-col outline-none after:absolute after:inset-0"
                 >

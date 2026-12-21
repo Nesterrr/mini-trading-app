@@ -34,6 +34,9 @@ export function createChart(container: HTMLElement, options: Record<string, unkn
         },
       };
     },
+    applyOptions(options: Record<string, unknown>) {
+      record.options = { ...record.options, ...options };
+    },
     timeScale: () => ({ fitContent() {} }),
     remove() {
       record.removed = true;

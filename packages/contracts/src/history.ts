@@ -2,8 +2,8 @@ import { z } from 'zod';
 import { PriceSchema, TimeSchema } from './quote.ts';
 import { SymbolSchema } from './stock.ts';
 
-/** The stretch of time a chart covers. Only 1D until #22 adds the other five. */
-export const PeriodSchema = z.enum(['1D']);
+/** The stretch of time a chart covers. */
+export const PeriodSchema = z.enum(['1D', '1W', '1M', '3M', '1Y', '5Y']);
 
 /** The path parameters of `GET /api/stocks/:symbol/history`. */
 export const HistoryParamsSchema = z.object({ symbol: SymbolSchema });

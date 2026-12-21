@@ -5,6 +5,7 @@ import {
   createRouter,
   Outlet,
 } from '@tanstack/react-router';
+import { PeriodSchema } from '@mini-trading/contracts';
 import { z } from 'zod';
 import { HomePage } from '../HomePage.tsx';
 
@@ -14,6 +15,8 @@ import { HomePage } from '../HomePage.tsx';
  */
 const SearchSchema = z.object({
   symbol: z.string().optional(),
+  // A wrong period in a shared or edited link means 1D, rather than a broken page.
+  period: PeriodSchema.optional().catch(undefined),
 });
 
 const rootRoute = createRootRoute({ component: Outlet });

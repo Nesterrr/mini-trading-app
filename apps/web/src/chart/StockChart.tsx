@@ -1,11 +1,23 @@
 import { buttonClass } from '../stocks/button.ts';
 import { skeletonClass } from '../stocks/skeleton.ts';
+import { PeriodSwitcher } from './PeriodSwitcher.tsx';
 import { PriceChart } from './PriceChart.tsx';
+import { useSelectedPeriod } from './selected-period.ts';
 import { useHistory } from './use-history.ts';
 
-/** The selected stock's chart: its 1D history until #22 adds the period switcher. */
+/** The selected stock's chart over the selected period, with the period switcher. */
 export function StockChart({ symbol }: { symbol: string }) {
-  const history = useHistory(symbol, '1D');
+  return (
+    <div className="flex flex-col gap-2">
+      <PeriodSwitcher symbol={symbol} />
+      <ChartBody symbol={symbol} />
+    </div>
+  );
+}
+
+function ChartBody({ symbol }: { symbol: string }) {
+  const period = useSelectedPeriod();
+  const history = useHistory(symbol, period);
 
   if (history.isPending) {
     return (
@@ -26,5 +38,6 @@ export function StockChart({ symbol }: { symbol: string }) {
       </div>
     );
   }
-  return <PriceChart points={history.data.points} />;
+  const dates = period === '1Y' || period === '5Y' ? 'utc' : 'local';
+  return <PriceChart points={history.data.points} dates={dates} />;
 }

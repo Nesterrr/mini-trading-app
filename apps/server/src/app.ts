@@ -54,7 +54,7 @@ export function buildApp({
     const params = HistoryParamsSchema.safeParse(request.params);
     const query = HistoryQuerySchema.safeParse(request.query);
     if (!params.success || !query.success) {
-      return sendError(reply, 400, 'INVALID_REQUEST', 'Expected a stock symbol and period=1D.');
+      return sendError(reply, 400, 'INVALID_REQUEST', 'Expected a stock symbol and a period.');
     }
     const { symbol } = params.data;
     const history = await provider.getHistory(symbol, query.data.period, clock.now());
