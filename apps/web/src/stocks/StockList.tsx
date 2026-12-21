@@ -89,32 +89,35 @@ export function StockList() {
           aria-label="All stocks"
           className="flex flex-col"
         >
-          {shown.map((stock) => (
-            <li
-              key={stock.symbol}
-              // The focus ring goes round the whole row, which the link covers.
-              className={`relative flex items-center justify-between gap-3 border-b border-l-4 border-b-slate-200 py-2 pr-1 pl-2 has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-blue-600 dark:border-b-slate-800 ${
-                stock.symbol === selectedSymbol
-                  ? 'border-l-blue-600 bg-blue-50 dark:border-l-blue-400 dark:bg-blue-950'
-                  : 'border-l-transparent hover:bg-slate-50 dark:hover:bg-slate-900'
-              }`}
-            >
-              {/* The link's area covers the whole row; its name is only the stock's name and
-                  ticker, so it does not change with every price. */}
-              <RowLink
-                to="/"
-                search={{ symbol: stock.symbol }}
-                selected={stock.symbol === selectedSymbol}
-                className="flex min-w-0 flex-col outline-none after:absolute after:inset-0"
+          {shown.map((stock) => {
+            const selected = stock.symbol === selectedSymbol;
+            return (
+              <li
+                key={stock.symbol}
+                // The focus ring goes round the whole row, which the link covers.
+                className={`relative flex items-center justify-between gap-3 border-b border-l-4 border-b-slate-200 py-2 pr-1 pl-2 has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-blue-600 dark:border-b-slate-800 ${
+                  selected
+                    ? 'border-l-blue-600 bg-blue-50 dark:border-l-blue-400 dark:bg-blue-950'
+                    : 'border-l-transparent hover:bg-slate-50 dark:hover:bg-slate-900'
+                }`}
               >
-                <span className="truncate">{stock.name}</span>
-                <span className="font-mono text-sm text-slate-600 dark:text-slate-400">
-                  {stock.symbol}
-                </span>
-              </RowLink>
-              <PriceCell symbol={stock.symbol} currency={stock.currency} />
-            </li>
-          ))}
+                {/* The link's area covers the whole row; its name is only the stock's name and
+                  ticker, so it does not change with every price. */}
+                <RowLink
+                  to="/"
+                  search={{ symbol: stock.symbol }}
+                  selected={selected}
+                  className="flex min-w-0 flex-col outline-none after:absolute after:inset-0"
+                >
+                  <span className="truncate">{stock.name}</span>
+                  <span className="font-mono text-sm text-slate-600 dark:text-slate-400">
+                    {stock.symbol}
+                  </span>
+                </RowLink>
+                <PriceCell symbol={stock.symbol} currency={stock.currency} />
+              </li>
+            );
+          })}
         </ul>
       )}
     </section>

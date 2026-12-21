@@ -42,11 +42,13 @@ export function StockDetail() {
             </h2>
             <span className="font-mono text-slate-600 dark:text-slate-400">{stock.symbol}</span>
           </div>
-          {/* "24h" until market hours arrive in #7. */}
+          {/* "24h" until market hours arrive in #7. The key gives each stock a fresh cell,
+              so moves and highlights of the stock shown before are not carried over. */}
           <PriceCell
+            key={stock.symbol}
             symbol={stock.symbol}
             currency={stock.currency}
-            size="detail"
+            variant="detail"
             changeLabel="24h"
           />
         </>

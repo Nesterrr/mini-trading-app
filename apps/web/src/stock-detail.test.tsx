@@ -9,6 +9,19 @@ function stockDetail() {
   return screen.getByRole('region', { name: 'Stock detail' });
 }
 
+/**
+ * Whether the stock detail's price is highlighted. jsdom does not run CSS animations, so
+ * the test reads the attribute the fading background is drawn from.
+ */
+function isDetailHighlighted() {
+  return stockDetail().querySelector('[data-highlighted]') !== null;
+}
+
+/** The link in a stock's row, found by the stock's name. */
+function linkOf(name: string) {
+  return within(rowOf(name)).getByRole('link');
+}
+
 function findStockDetail() {
   return screen.findByRole('region', { name: 'Stock detail' });
 }
@@ -16,7 +29,7 @@ function findStockDetail() {
 it('shows the stock chosen from the list in the stock detail and the URL', async () => {
   await renderLive();
 
-  await userEvent.click(within(rowOf('Microsoft Corporation')).getByRole('link'));
+  await userEvent.click(linkOf('Microsoft Corporation'));
 
   expect(
     within(stockDetail()).getByRole('heading', { name: 'Microsoft Corporation' }),
@@ -27,25 +40,19 @@ it('shows the stock chosen from the list in the stock detail and the URL', async
 it('links each row to its stock as a plain query string', async () => {
   await renderLive();
 
-  expect(within(rowOf('Berkshire Hathaway Inc.')).getByRole('link')).toHaveAttribute(
-    'href',
-    '/?symbol=BRK.B',
-  );
+  expect(linkOf('Berkshire Hathaway Inc.')).toHaveAttribute('href', '/?symbol=BRK.B');
 });
 
 it('marks only the selected row as current', async () => {
   await renderLive();
 
-  await userEvent.click(within(rowOf('Microsoft Corporation')).getByRole('link'));
+  await userEvent.click(linkOf('Microsoft Corporation'));
 
-  expect(within(rowOf('Microsoft Corporation')).getByRole('link')).toHaveAttribute(
-    'aria-current',
-    'true',
-  );
-  expect(within(rowOf('Apple Inc.')).getByRole('link')).not.toHaveAttribute('aria-current');
+  expect(linkOf('Microsoft Corporation')).toHaveAttribute('aria-current', 'true');
+  expect(linkOf('Apple Inc.')).not.toHaveAttribute('aria-current');
 });
 
-it('shows the ticker, the price and the 24h change, and follows live quotes', async () => {
+it('shows the ticker, the price and the daily change labelled 24h, and follows live quotes', async () => {
   const { serverSends } = await renderLive({ url: '/?symbol=MSFT' });
   serverSends(snapshot(quote('MSFT', 101.23)));
 
@@ -63,8 +70,8 @@ it('shows the ticker, the price and the 24h change, and follows live quotes', as
 
 it('moves between chosen stocks with Back and Forward', async () => {
   await renderLive();
-  await userEvent.click(within(rowOf('Microsoft Corporation')).getByRole('link'));
-  await userEvent.click(within(rowOf('Berkshire Hathaway Inc.')).getByRole('link'));
+  await userEvent.click(linkOf('Microsoft Corporation'));
+  await userEvent.click(linkOf('Berkshire Hathaway Inc.'));
 
   act(() => window.history.back());
   expect(
@@ -82,7 +89,7 @@ it('shows the first stock in the list on a first visit, without writing it to th
   await renderLive();
 
   expect(within(stockDetail()).getByRole('heading', { name: 'Apple Inc.' })).toBeInTheDocument();
-  expect(within(rowOf('Apple Inc.')).getByRole('link')).toHaveAttribute('aria-current', 'true');
+  expect(linkOf('Apple Inc.')).toHaveAttribute('aria-current', 'true');
   expect(window.location.search).toBe('');
 });
 
@@ -94,7 +101,7 @@ it.each(['/?symbol=NOPE', '/?symbol=aapl', '/?symbol=123'])(
     expect(within(stockDetail()).getByText(/not found/)).toBeInTheDocument();
     expect(within(stockDetail()).queryByRole('heading', { name: 'Apple Inc.' })).toBeNull();
 
-    await userEvent.click(within(rowOf('Apple Inc.')).getByRole('link'));
+    await userEvent.click(linkOf('Apple Inc.'));
 
     expect(within(stockDetail()).queryByText(/not found/)).toBeNull();
     expect(within(stockDetail()).getByRole('heading', { name: 'Apple Inc.' })).toBeInTheDocument();
@@ -132,4 +139,17 @@ it('shows a skeleton while the list loads, and asks for a stock if it fails', as
   expect(
     await within(stockDetail()).findByRole('heading', { name: 'Microsoft Corporation' }),
   ).toBeInTheDocument();
+});
+
+it('highlights the price of a newly chosen stock only when an update moves it', async () => {
+  const { serverSends } = await renderLive({ url: '/?symbol=AAPL' });
+  serverSends(snapshot(quote('AAPL', 100), quote('MSFT', 200)));
+  serverSends(update(quote('MSFT', 201, time + 500)));
+  serverSends(update(quote('MSFT', 202, time + 1000)));
+
+  await userEvent.click(linkOf('Microsoft Corporation'));
+  expect(isDetailHighlighted()).toBe(false);
+
+  serverSends(update(quote('MSFT', 203, time + 1500)));
+  expect(isDetailHighlighted()).toBe(true);
 });
